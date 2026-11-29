@@ -1,5 +1,5 @@
 ---
-title: Object.hasOwn() vs hasOwnProperty() vs in — The JS Property Check Showdown
+title: 'Object.hasOwn() vs hasOwnProperty() vs in: JavaScript Property Checks'
 description: >-
   Understand the difference between Object.hasOwn(), hasOwnProperty(), and the
   in operator in JavaScript. Includes edge cases, performance notes, and a
@@ -9,13 +9,25 @@ type: article
 status: published
 image: /media/object-hasown-vs-hasownproperty-vs-in/property-check-showdown-cover.png
 date: '2026-08-31'
+updated: '2026-11-29'
 tags:
   - javascript
 imageAlt: >-
   JavaScript property check comparison showing Object.hasOwn, hasOwnProperty,
   and in operator
 ---
-With a long history of development (and chaos), JS has accumulated multiple ways to do the same thing — check if an object has a property. This leads to confusion, subtle bugs, and endless Reddit threads. This article breaks down the three main approaches so you can pick the right one and move on.
+Use `Object.hasOwn(obj, key)` to check whether a JavaScript object defines a property itself. Use `key in obj` when inherited properties should count. For example, `"toString" in {}` is `true` because the method is inherited, while `Object.hasOwn({}, "toString")` is `false`.
+
+## When to Use Which
+
+| Scenario | Recommended |
+|---|---|
+| Modern code (ES2022+), own-property check | `Object.hasOwn(obj, key)` |
+| Legacy ES5 support needed | `Object.prototype.hasOwnProperty.call(obj, key)` |
+| Need prototype chain included | `"key" in obj` |
+| Dictionary objects (`Object.create(null)`) | `Object.hasOwn(obj, key)` |
+| Security-sensitive / untrusted objects | `Object.hasOwn(obj, key)` |
+| Quick REPL / one-liners | `"key" in obj` (shortest) |
 
 ## The Three Contenders
 
@@ -163,17 +175,6 @@ console.timeEnd("in operator");    // ~200ms
 
 Differences are ~10-20% — noise in real applications. Choose for correctness, not speed. The JIT optimizes all three heavily.
 
-## When to Use Which
-
-| Scenario | Recommended |
-|---|---|
-| Modern code (ES2022+), own-property check | `Object.hasOwn(obj, key)` |
-| Legacy ES5 support needed | `Object.prototype.hasOwnProperty.call(obj, key)` |
-| Need prototype chain included | `"key" in obj` |
-| Dictionary objects (`Object.create(null)`) | `Object.hasOwn(obj, key)` |
-| Security-sensitive / untrusted objects | `Object.hasOwn(obj, key)` |
-| Quick REPL / one-liners | `"key" in obj` (shortest) |
-
 ## The "Just Use `Object.hasOwn()`" Rule
 
 For application code in 2024+, `Object.hasOwn()` is the default choice:
@@ -309,6 +310,8 @@ for (const key in obj) {
 If your `browserslist` targets "last 2 versions" or "defaults", you're covered. IE11 needs the polyfill.
 
 ## Summary
+
+When you need to check a property’s value after confirming it exists, see [how JavaScript’s isNaN() and Number.isNaN() handle coercion](/2021/05/19/isNaN-vs-Number_isNaN/).
 
 - **`Object.hasOwn(obj, key)`** — modern default. Safe, explicit, unshadowable.
 - **`obj.hasOwnProperty(key)`** — legacy. Breaks on `Object.create(null)` and shadowed methods. Avoid in new code.

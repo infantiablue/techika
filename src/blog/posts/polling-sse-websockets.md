@@ -1,14 +1,15 @@
 ---
-title: 'Polling, Server-Sent Events, or WebSockets? A live football scoreboard example'
+title: 'Polling vs SSE vs WebSockets: A Live Scoreboard Example'
 description: >-
-  Build a live football scoreboard with Node.js, API-Football, safe polling,
-  retry backoff, visibility handling, and honest stale-data labels.
+  Compare HTTP polling, Server-Sent Events, and WebSockets by update direction
+  and freshness. Build a live football scoreboard with Node.js and API-Football.
 author: Truong Phan
 type: article
 status: published
 image: >-
   /media/polling-sse-websockets/02baecb0-df9c-4eec-9c00-9175e606e04f-8f00d5dd-3cc8-497b-b550-8eb1bc927297-ai-cover.webp
 date: '2026-08-29'
+updated: '2026-11-29'
 tags:
   - javascript
   - web-development
@@ -17,7 +18,7 @@ tags:
   - websocket
 imageAlt: 'Polling, Server-Sent Events, or WebSockets? A live football scoreboard example'
 ---
-A live scoreboard does not need to act like the match official's control room.
+Use HTTP polling for periodic refreshes, Server-Sent Events (SSE) for one-way updates from the server, and WebSockets when both sides need to send updates over the same connection. A live football scoreboard makes the trade-offs concrete.
 
 That distinction matters. A fan checking a result can normally tolerate a short delay. An operator correcting a score or managing a live broadcast cannot. Both screens may say “live,” but they make different promises. The transport should follow that promise.
 

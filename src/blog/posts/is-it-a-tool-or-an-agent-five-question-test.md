@@ -10,6 +10,7 @@ status: published
 image: >-
   /media/is-it-a-tool-or-an-agent-five-question-test/4856904a-51b2-42b2-8a79-37b815451aed-agent-five-question-test.png
 date: '2026-09-06'
+updated: '2026-11-29'
 tags:
   - ai
   - agents
@@ -35,6 +36,8 @@ On capability, he's right. The model does make decisions. But the jump from "can
 ## The five questions
 
 So drop the label and ask five things you can actually observe. Each one answers a different part of the "how much trouble could this get into" question.
+
+For a concrete example, the [OpenAI Agents SDK release-notes tutorial](/2026/09/15/build-github-release-notes-agent-openai-agents-sdk/) lets the model decide which pull requests to inspect while keeping publication under human control.
 
 **1. Can it set its own goals?**
 A tool does exactly what you ask, when you ask. An agent can take a fuzzy objective like "improve our test coverage" and break it into steps it picks itself. The test: if you run the same thing twice, does it decide to do the same thing, or does it choose its own path?

@@ -1,4 +1,14 @@
 const legacyHosts = /^(www\.)?techika\.com$/i;
+const articleRedirects = [
+	[
+		"/2026/08/28/great-product-does-not-guarantee-business-success/",
+		"/2026/08/30/great-product-does-not-guarantee-business-success/",
+	],
+	[
+		"/2021/01/09/build-hackernews-reader-vuejs-tailwind-p1/index.html",
+		"/2021/01/09/build-hackernews-reader-vuejs-tailwind-p1/",
+	],
+];
 
 /** @type {import('next').NextConfig} */
 module.exports = {
@@ -9,6 +19,15 @@ module.exports = {
 	},
 	async redirects() {
 		return [
+			...articleRedirects.flatMap(([source, destination]) => [
+				{
+					source,
+					has: [{ type: "header", key: "host", value: legacyHosts.source }],
+					destination: `https://truongphan.com${destination}`,
+					permanent: true,
+				},
+				{ source, destination, permanent: true },
+			]),
 			{
 				source: "/index.html",
 				has: [{ type: "header", key: "host", value: legacyHosts.source }],

@@ -1,16 +1,29 @@
 ---
-title: JavaScript isNaN vs. Number.isNaN Explained
-description: Learn the difference between JavaScript isNaN() and Number.isNaN(), including when each function is appropriate.
+title: 'JavaScript isNaN() vs Number.isNaN(): Coercion Explained'
+description: See why JavaScript isNaN() converts strings before checking them, while Number.isNaN() detects only the numeric NaN value.
 author: Truong Phan
 type: article
 status: published
 image: /media/isnan-number_isnan/banner.jpg
 imageAlt: JavaScript comparison of isNaN and Number.isNaN
 date: 2021-05-19
+updated: '2026-11-29'
 tags:
   - javascript
 ---
-With a long history of development (and chaos), JS has some messy legacy that can't be removed to keep the consistency but only improved by new features/functions. This leads to confusion for developers. This series is written as notes for myself and others to comprehend these concepts and avoid bugs in development.
+JavaScript’s global `isNaN()` coerces its argument to a number before checking it. `Number.isNaN()` returns `true` only for the numeric value `NaN`.
+
+```javascript
+isNaN("abc");          // true: Number("abc") is NaN
+Number.isNaN("abc");   // false: the argument is a string
+```
+
+```javascript
+isNaN("");                  // false: Number("") is 0
+Number.isNaN(Number(""));   // false: the converted value is 0
+```
+
+Use `Number.isNaN(value)` to check a calculation’s result. For a form input, reject empty strings separately and use `Number.isFinite(Number(value))` if the input must be a finite number.
 
 ## What is `NaN`?
 

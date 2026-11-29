@@ -13,7 +13,7 @@ This section is made to express my appreciations to creators of digital assests,
 
 ## Graphics
 
-- Photo by [Adrian](Adrian) on [Unsplash](https://unsplash.com/)
+- Mount Hood photo by adrian aows, originally published on Unsplash and [archived on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mount_Hood_against_white_sky_(Unsplash).jpg)
 - SVG Icons from [Simple Icons](https://simpleicons.org/)
 
 <style lang="stylus" scoped>
