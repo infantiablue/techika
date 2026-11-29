@@ -207,7 +207,7 @@ mounted() {
 },
 ```
 
-The application will load the last topic, browsed by the user or the selected theme for the next session. The completed working code is pushed on the [Github repo](https://github.com/infantiablue/vhnews) and the live demo of [the HackerNews reader with Dark mode enabled](https://hnews.truongphan.com/) is still updated to the latest version.
+The application restores the last topic and theme for the next session. The [HackerNews Reader repository](https://github.com/infantiablue/vhnews) contains the completed code and local setup instructions.
 
 ## Conclusion
 
