@@ -20,26 +20,12 @@ title: Projects
       <ul class="project-meta"><li>Quote curation</li><li>Share-ready images</li></ul>
       <a class="project-link" href="https://wordcy.com" target="_blank" rel="noopener noreferrer">Visit Wordcy <span aria-hidden="true">↗</span></a>
     </article>
-    <article class="project-card project-dcavalue">
-      <p class="project-label">Capital</p>
-      <h3>DCA Value</h3>
-      <p>Test dollar-cost averaging with historical data, compare strategies, and see the trade-offs before you invest.</p>
-      <ul class="project-meta"><li>Historical simulations</li><li>Investment tools</li></ul>
-      <a class="project-link" href="https://dcavalue.com" target="_blank" rel="noopener noreferrer">Visit DCA Value <span aria-hidden="true">↗</span></a>
-    </article>
     <article class="project-card project-wowavatars">
       <p class="project-label">Character</p>
       <h3>WOW Avatars</h3>
       <p>Transform a photo into an AI-stylized avatar—from anime and watercolor to 3D-rendered worlds.</p>
       <ul class="project-meta"><li>AI image creation</li><li>50+ visual styles</li></ul>
       <a class="project-link" href="https://wowavatars.com" target="_blank" rel="noopener noreferrer">Visit WOW Avatars <span aria-hidden="true">↗</span></a>
-    </article>
-    <article class="project-card">
-      <p class="project-label">Markets</p>
-      <h3>FundingPulse</h3>
-      <p>Track funding rates for Binance USDT perpetual futures and set alerts when a symbol crosses your thresholds.</p>
-      <ul class="project-meta"><li>Funding rates</li><li>Threshold alerts</li></ul>
-      <a class="project-link" href="https://fundingpulse.app/" target="_blank" rel="noopener noreferrer">Visit FundingPulse <span aria-hidden="true">↗</span></a>
     </article>
     <article class="project-card">
       <p class="project-label">Arcade</p>
@@ -49,6 +35,23 @@ title: Projects
       <a class="project-link" href="https://roadster.truongphan.com/" target="_blank" rel="noopener noreferrer">Play Roadster Club <span aria-hidden="true">↗</span></a>
     </article>
   </div>
+  <section class="projects-category" aria-labelledby="projects-finance">
+    <h3 id="projects-finance">Finance</h3>
+    <div class="projects-grid">
+      <article class="project-card project-dcavalue">
+        <h4>DCA Value</h4>
+        <p>Test dollar-cost averaging with historical data, compare strategies, and see the trade-offs before you invest.</p>
+        <ul class="project-meta"><li>Historical simulations</li><li>Investment tools</li></ul>
+        <a class="project-link" href="https://dcavalue.com" target="_blank" rel="noopener noreferrer">Visit DCA Value <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="project-card">
+        <h4>FundingPulse</h4>
+        <p>Track funding rates for Binance USDT perpetual futures and set alerts when a symbol crosses your thresholds.</p>
+        <ul class="project-meta"><li>Funding rates</li><li>Threshold alerts</li></ul>
+        <a class="project-link" href="https://fundingpulse.app/" target="_blank" rel="noopener noreferrer">Visit FundingPulse <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+  </section>
 </section>
 
 <section class="projects-archive" aria-labelledby="project-archive">
