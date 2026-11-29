@@ -34,6 +34,20 @@ title: Projects
       <ul class="project-meta"><li>AI image creation</li><li>50+ visual styles</li></ul>
       <a class="project-link" href="https://wowavatars.com" target="_blank" rel="noopener noreferrer">Visit WOW Avatars <span aria-hidden="true">↗</span></a>
     </article>
+    <article class="project-card">
+      <p class="project-label">Markets</p>
+      <h3>FundingPulse</h3>
+      <p>Track funding rates for Binance USDT perpetual futures and set alerts when a symbol crosses your thresholds.</p>
+      <ul class="project-meta"><li>Funding rates</li><li>Threshold alerts</li></ul>
+      <a class="project-link" href="https://fundingpulse.app/" target="_blank" rel="noopener noreferrer">Visit FundingPulse <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="project-card">
+      <p class="project-label">Arcade</p>
+      <h3>Roadster Club</h3>
+      <p>Fly an electric roadster through an open sky. Time your thrust, collect rings, and beat your best score.</p>
+      <ul class="project-meta"><li>Browser game</li><li>Touch and keyboard</li></ul>
+      <a class="project-link" href="https://roadster.truongphan.com/" target="_blank" rel="noopener noreferrer">Play Roadster Club <span aria-hidden="true">↗</span></a>
+    </article>
   </div>
 </section>
 
