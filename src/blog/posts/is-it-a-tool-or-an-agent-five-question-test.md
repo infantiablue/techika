@@ -39,6 +39,8 @@ So drop the label and ask five things you can actually observe. Each one answers
 
 For a concrete example, the [OpenAI Agents SDK release-notes tutorial](/2026/09/15/build-github-release-notes-agent-openai-agents-sdk/) lets the model decide which pull requests to inspect while keeping publication under human control.
 
+If your workflow only turns a document into structured data, the [WebLLM and Transformers.js comparison](/2026/09/02/webllm-vs-transformersjs/) shows how to run that task in the browser.
+
 **1. Can it set its own goals?**
 A tool does exactly what you ask, when you ask. An agent can take a fuzzy objective like "improve our test coverage" and break it into steps it picks itself. The test: if you run the same thing twice, does it decide to do the same thing, or does it choose its own path?
 

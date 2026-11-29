@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 
 const sections = [
 	{ href: "/blog/", label: "Writing", matches: (path) => path === "/blog" || path.startsWith("/blog/") || path === "/posts" || path.startsWith("/posts/") || /^\/\d{4}\/\d{2}\/\d{2}\//.test(path) },
-	{ href: "/projects", label: "Projects", matches: (path) => path === "/projects" || path.startsWith("/projects/") },
-	{ href: "/contact", label: "Contact", matches: (path) => path === "/contact" || path.startsWith("/contact/") },
+	{ href: "/projects/", label: "Projects", matches: (path) => path === "/projects" || path.startsWith("/projects/") },
+	{ href: "/contact/", label: "Contact", matches: (path) => path === "/contact" || path.startsWith("/contact/") },
 ];
 
 function NavigationLinks({ pathname }) {

@@ -32,8 +32,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .theme-select { margin-left: 1.5rem; }
 .home { width: min(970px, calc(100% - 3rem)); margin: 0 auto; position: relative; isolation: isolate; padding-bottom: 17rem; }
 .home::before, .article::before { content: ""; position: fixed; z-index: 0; right: 0; bottom: 0; left: 0; height: min(31vw, 25rem); background: var(--mountain-image) center bottom / cover no-repeat; opacity: var(--image-opacity); pointer-events: none; transition: opacity 200ms ease; }
-.home:has(.mountain-landscape[data-ready="true"])::before, .article:has(.mountain-landscape[data-ready="true"])::before { opacity: 0; }
-.home > .mountain-landscape, .article > .mountain-landscape { position: fixed; z-index: 0; inset: auto 0 0; height: min(31vw, 25rem); pointer-events: none; overflow: hidden; opacity: var(--image-opacity); }
+.home:has(.mountain-landscape[data-ready="true"])::before { opacity: 0; }
+.home > .mountain-landscape { position: fixed; z-index: 0; inset: auto 0 0; height: min(31vw, 25rem); pointer-events: none; overflow: hidden; opacity: var(--image-opacity); }
 .mountain-landscape canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 200ms ease; }
 .mountain-landscape[data-ready="true"] canvas { opacity: 1; }
 .home > *, .article > * { position: relative; z-index: 1; }
@@ -66,7 +66,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .selected-writing time { flex: 0 0 auto; color: var(--muted); font-size: .88rem; }
 .home-footer { display: flex; gap: 2rem; padding: 2rem 0; font-size: .9rem; }
 .page { width: min(960px, 83.333vw); margin: 0 auto; padding: 3.5rem 1.5rem 2rem; }.article { position: relative; isolation: isolate; padding-bottom: 17rem; }
-.page > h1, .article > h1 { margin: 0 0 1rem; font-size: clamp(1.8rem, 4vw, 2.25rem); line-height: 1.25; }
+.page > h1, .article > article > h1 { margin: 0 0 1rem; font-size: clamp(1.8rem, 4vw, 2.25rem); line-height: 1.25; }
+.article > nav[aria-label="Breadcrumb"] { margin-bottom: .75rem; }
 .post-list article { margin-bottom: 2rem; }
 .post-list h2 { margin: 0; font-size: 1.45rem; line-height: 1.35; }
 .post-list img { width: 100%; height: auto; margin-top: .4rem; }

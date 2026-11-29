@@ -32,6 +32,8 @@ After the demo works, we will compare it with Server-Sent Events (SSE) and WebSo
 
 ## Begin with the freshness promise
 
+For another example of interval-based polling, see the [React and Plotly cryptocurrency chart tutorial](/2021/04/28/cryptocurrency-real-time-chart/).
+
 “Live” is a user expectation, not a protocol.
 
 Before writing code, define how quickly a change must reach the screen:
