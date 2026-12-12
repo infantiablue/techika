@@ -8,24 +8,23 @@ import { ThemeSelect } from "./theme-select";
 const sections = [
 	{ id: "dashboard", href: "/admin/", label: "Dashboard" },
 	{ id: "articles", href: "/admin/articles/", label: "Articles" },
+	{ id: "quotes", href: "/admin/quotes/", label: "Quotes" },
 	{ id: "media", href: "/admin/media/", label: "Media" },
 	{ id: "newsletter", href: "/admin/newsletter/", label: "Newsletter" },
 ];
 
 export function AdminNav() {
 	const pathname = usePathname();
-	const active = pathname.startsWith("/admin/media")
-		? "media"
-		: pathname.startsWith("/admin/newsletter")
-			? "newsletter"
-		: pathname.startsWith("/admin/articles") || pathname.startsWith("/admin/edit")
-			? "articles"
-			: "dashboard";
+	const active = pathname.startsWith("/admin/edit")
+		? "articles"
+		: sections.find(({ href, id }) => id !== "dashboard" && (
+			pathname === href.slice(0, -1) || pathname.startsWith(href)
+		))?.id || "dashboard";
 
 	return (
 		<header className='admin-global-nav'>
 			<div className='admin-global-nav-inner'>
-				<Link className='admin-global-brand' href='/admin/' aria-label='Techika admin dashboard'>
+				<Link className='admin-global-brand' href='/admin/' aria-label='Truong Phan admin dashboard'>
 					<strong>TruongPhan</strong>
 					<span>Publishing</span>
 				</Link>
