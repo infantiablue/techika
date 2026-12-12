@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { maxCoverBytes, quoteCoverPath } from "../lib/quote-fields";
+import { maxCoverBytes, quoteCoverPath, selectedQuoteCover } from "../lib/quote-fields";
 import styles from "./quotes.module.css";
 
 export function QuoteEditor({ quote }) {
@@ -16,8 +16,9 @@ export function QuoteEditor({ quote }) {
   const [searchMessage, setSearchMessage] = useState("");
   const [book, setBook] = useState(quote?.book || "");
   const [author, setAuthor] = useState(quote?.author || "");
-  const [cover, setCover] = useState(quote?.has_cover ? quoteCoverPath(quote.id) : "");
-  const [coverSelection, setCoverSelection] = useState("");
+  const [coverChoice, setCoverChoice] = useState(null);
+  const savedCover = quote?.has_cover ? quoteCoverPath(quote.id) : "";
+  const { cover, coverSelection } = selectedQuoteCover(coverChoice, book, author, savedCover);
   const [preview, setPreview] = useState("");
   const [text, setText] = useState(quote?.text || "");
   const [saving, setSaving] = useState(false);
@@ -65,18 +66,13 @@ export function QuoteEditor({ quote }) {
     setBook(result.book);
     setAuthor(result.author);
     setQuery(result.book);
-    setCover(result.cover || "");
-    setCoverSelection(result.coverSelection || "remove");
+    if (result.coverSelection) {
+      setCoverChoice(result);
+      clearFile();
+    }
     setSearch(false);
     setSearchMessage("");
     setSuggestions([]);
-    clearFile();
-  }
-
-  function changeBookDetails(setField, value) {
-    setField(value);
-    setCover("");
-    setCoverSelection("remove");
   }
 
   function uploadCover(event) {
@@ -155,8 +151,8 @@ export function QuoteEditor({ quote }) {
           </ul>}
         </div>}
         <div className={styles.columns}>
-          <label>Book Title <input name="book" maxLength={300} value={book} onChange={(event) => changeBookDetails(setBook, event.target.value)} readOnly={!manual} required /></label>
-          <label>Author <input name="author" maxLength={300} value={author} onChange={(event) => changeBookDetails(setAuthor, event.target.value)} readOnly={!manual} required /></label>
+          <label>Book Title <input name="book" maxLength={300} value={book} onChange={(event) => setBook(event.target.value)} readOnly={!manual} required /></label>
+          <label>Author <input name="author" maxLength={300} value={author} onChange={(event) => setAuthor(event.target.value)} readOnly={!manual} required /></label>
         </div>
         <div className={styles.cover}>
           {(preview || cover) && <img src={preview || cover} alt="Book cover preview" referrerPolicy="no-referrer" />}
@@ -165,8 +161,7 @@ export function QuoteEditor({ quote }) {
             <small className={styles.help}>Optional. JPEG, PNG, or WebP up to 3 MB.</small>
             {(preview || cover) && <button className={styles.textButton} type="button" onClick={() => {
               clearFile();
-              setCover("");
-              setCoverSelection("remove");
+              setCoverChoice({ cover: "", coverSelection: "remove" });
             }}>Remove cover</button>}
           </div>
         </div>

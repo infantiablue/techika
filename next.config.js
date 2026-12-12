@@ -15,6 +15,10 @@ module.exports = {
 	trailingSlash: true,
 	allowedDevOrigins: ["192.168.101.161", "127.0.0.1", "localhost"],
 	images: {
+		localPatterns: [
+			{ pathname: "/media/**", search: "" },
+			{ pathname: "/assets/**", search: "" },
+		],
 		remotePatterns: [{ protocol: "https", hostname: "storage.googleapis.com", pathname: "/techika-media/**" }],
 	},
 	async redirects() {

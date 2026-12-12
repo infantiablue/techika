@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findQuoteDuplicate } from "../lib/quote-fields.js";
+import config from "../next.config.js";
+import { hasLocalMatch } from "next/dist/shared/lib/match-local-pattern.js";
+import { findQuoteDuplicate, quoteCoverPath, selectedQuoteCover } from "../lib/quote-fields.js";
 import { describeQuoteCover, parseQuoteForm, quoteCoverValues, saveQuote } from "../lib/quotes.js";
 
 const id = "285164bb-7697-43a1-a942-3c7dcf266219";
@@ -54,4 +56,25 @@ test("a stale quote revision is rejected before the JSON file can be written", a
   const state = { quotes: [{ ...entry, revision: version }], etag: "etag" };
   await assert.rejects(saveQuote({ id, state, version: "old", values: { is_public: true } }), { status: 409 });
   assert.equal(state.quotes[0].is_public, undefined);
+});
+
+test("image optimization allows public assets but excludes quote covers", () => {
+  const { localPatterns } = config.images;
+  assert.equal(hasLocalMatch(localPatterns, quoteCoverPath(id)), false);
+  assert.equal(hasLocalMatch(localPatterns, "/media/post/cover.jpg"), true);
+  assert.equal(hasLocalMatch(localPatterns, "/assets/img/header.jpg"), true);
+});
+
+test("book corrections keep the saved cover unless explicitly removed or replaced", async () => {
+  const saved = quoteCoverPath(id);
+  const keep = { cover: saved, coverSelection: "" };
+  const remove = { cover: "", coverSelection: "remove" };
+  const local = { ...entry, cover: quoteCoverPath(version), coverSelection: `local:${version}` };
+  assert.deepEqual(selectedQuoteCover(null, "Corrected", "Writer", saved), keep);
+  assert.deepEqual(selectedQuoteCover(remove, "Corrected", "Writer", saved), remove);
+  assert.deepEqual(selectedQuoteCover(local, entry.book, entry.author, saved), local);
+  assert.deepEqual(selectedQuoteCover(local, entry.book, "Corrected", saved), keep);
+  const form = new FormData();
+  form.set("coverSelection", keep.coverSelection);
+  assert.deepEqual(await quoteCoverValues(form, entry), {});
 });
