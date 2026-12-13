@@ -16,7 +16,7 @@ export function AdminLogin() {
       const response = await fetch("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
-      window.location.assign("/admin/articles/");
+      window.location.assign("/admin/");
     } catch (reason) {
       setError(reason.message || "Unable to sign in.");
       setPending(false);
