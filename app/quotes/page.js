@@ -1,10 +1,10 @@
 import { cache } from "react";
-import CopyQuote from "./copy-quote";
+import QuoteContent from "./quote-content";
+import SurpriseQuote from "./surprise-quote";
 import Link from "next/link";
 import { Footer, Header } from "../../components/site";
 import styles from "../../components/quotes.module.css";
 import { listQuotes } from "../../lib/quotes";
-import { quoteCoverPath } from "../../lib/quote-fields";
 
 export const dynamic = "force-dynamic";
 const pageSize = 20;
@@ -51,6 +51,10 @@ export default async function QuotesPage({ searchParams }) {
   const { q, page } = await searchParams;
   const { query, results, unavailable, current, pageCount } = await getCollection(q, page);
   const start = (current - 1) * pageSize;
+  const visible = results.slice(start, start + pageSize);
+  const deck = query ? [] : results
+    .filter((_, index) => index < start || index >= start + pageSize)
+    .map(({ id, text, author, book, page, has_cover }) => ({ id, text, author, book, page, has_cover }));
 
   return <>
     <Header />
@@ -75,18 +79,10 @@ export default async function QuotesPage({ searchParams }) {
       </p>}
       {unavailable ? <p>The collection is temporarily unavailable.</p>
         : results.length ? <div className={styles.quotes}>
-            {results.slice(start, start + pageSize).map((quote) => <figure className={styles.quote} key={quote.id}>
-              <div className={styles.tools}>
-                <span aria-hidden="true">“</span>
-                {quote.pinned && <strong>Pinned</strong>}
-                <CopyQuote text={`${quote.text}\n— ${quote.author}, ${quote.book}${quote.page ? `, p. ${quote.page}` : ""}`} />
-              </div>
-              <blockquote>{quote.text}</blockquote>
-              <figcaption>
-                {quote.has_cover && <img src={quoteCoverPath(quote.id)} alt="" loading="lazy" width={72} height={106} />}
-                <span><cite>{quote.book}</cite><small>{quote.author}{quote.page && ` · p. ${quote.page}`}</small></span>
-              </figcaption>
+            {visible.map((quote) => <figure className={styles.quote} key={quote.id}>
+              <QuoteContent quote={quote} />
             </figure>)}
+            {deck.length > 0 && <SurpriseQuote key={current} deck={deck} />}
           </div>
         : <p>{query ? "No quotes match your search." : "No quotes have been published yet."}</p>}
       {pageCount > 1 && <nav aria-label="Quote pages" className={styles.pagination}>

@@ -230,6 +230,7 @@
 .summary a { text-decoration: underline; }
 
 .quotes {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: 1.25rem;
@@ -270,7 +271,7 @@
 
 .quote:nth-child(7n + 5) { background: var(--panel); }
 
-.quote:nth-child(7n + 1) {
+.quote:nth-child(7n + 1), .quote.discovery {
   --green: #c5dfca;
   --muted: #dce9e2;
   --rule: #ffffff38;
@@ -325,4 +326,72 @@
   .columns { grid-template-columns: 1fr; }
   .adminList li { grid-template-columns: minmax(0, 1fr) auto; }
   .adminList li > div { grid-column: 1 / -1; }
+}
+
+.discovery {
+  container-type: inline-size;
+  justify-content: center;
+  align-items: center;
+  min-height: 24rem;
+}
+
+@container (min-width: 41.25rem) and (width < 62.5rem) {
+  .discovery:nth-child(odd) { grid-column: 1 / -1; min-height: 17rem; }
+}
+
+@container (min-width: 62.5rem) {
+  .discovery:nth-child(3n + 1) { grid-column: 1 / -1; min-height: 17rem; }
+  .discovery:nth-child(3n + 2) { grid-column: span 2; }
+}
+
+.reveal { width: min(100%, 42rem); }
+.reveal figure { display: grid; gap: 1rem; margin: 0; }
+.invitation { text-align: center; }
+.invitation h2 { margin: 0; font: 400 1.85rem/1.15 var(--serif); letter-spacing: -.035em; }
+.invitation p { margin: .6rem auto .45rem; max-width: 24ch; color: var(--muted); font-size: .94rem; }
+
+.fan {
+  display: grid;
+  place-items: center;
+  height: 9rem;
+  margin-bottom: 1rem;
+  isolation: isolate;
+}
+
+.fan img {
+  grid-area: 1 / 1;
+  transform-origin: center bottom;
+  box-shadow: 0 6px 14px #0005;
+  transform: translateX(calc(var(--side) * 43%)) rotate(calc(var(--side) * 15deg));
+}
+.fan img:first-child { --side: -1; }
+.fan img:last-child { --side: 1; }
+.fan img[data-center] { z-index: 1; transform: translateY(-9px); }
+
+.shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .8rem 1.35rem;
+  border: 0;
+  border-radius: 2rem;
+  background: #e1f1df;
+  color: #153e31;
+  font: 600 .92rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+.shuffle:hover { background: #fffdf6; }
+.shuffle:focus-visible { outline-color: #fffdf6; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fan img { transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
+  .discovery:is(:hover,:focus-within) .fan img:not([data-center]) {
+    transform: translateX(calc(var(--side) * 62%)) rotate(calc(var(--side) * 22deg));
+  }
+  .discovery:is(:hover,:focus-within) .fan img[data-center] { transform: translateY(-15px); }
+}
+
+@container (min-width: 34rem) {
+  .invitation { display: flex; align-items: center; justify-content: center; gap: 3rem; }
+  .fan { width: 13rem; margin: 0; }
 }
