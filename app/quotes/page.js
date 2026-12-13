@@ -60,7 +60,7 @@ export default async function QuotesPage({ searchParams }) {
           <h1>Quotes</h1>
           <p>Favorite passages from books I’ve read.</p>
         </div>
-        {!!(quotes.length || query) && <form action="/quotes/" className={styles.publicSearch} role="search">
+        {!!(results.length || query) && <form action="/quotes/" className={styles.publicSearch} role="search">
           <input aria-label="Search quotes" name="q" type="search" placeholder="Search quotes, books, or authors" maxLength={150} defaultValue={query} />
           <button aria-label="Search">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
