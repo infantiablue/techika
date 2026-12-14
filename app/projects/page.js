@@ -1,3 +1,4 @@
-import { getStaticPage, StaticPage } from "../../components/static-page";
-export const metadata = { title: "Projects", description: "A selection of open-source web development projects by Truong Phan.", alternates: { canonical: "/projects/" }, openGraph: { url: "/projects/" } };
+import { StaticPage } from "../../components/static-page";
+import { pageMetadata } from "../../lib/seo";
+export const metadata = pageMetadata({ path: "/projects/", title: "Independent Web Projects", description: "Explore Truong Phan’s web projects, from FundingPulse and DCA Value to Roadster Club, Wordcy, and WOW Avatars." });
 export default function Projects() { return <StaticPage page="projects" />; }

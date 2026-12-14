@@ -14,6 +14,8 @@ tags:
 ---
 Javascript is one of the most language for web development nowadays. It has a complicated history with many subsets which could make beginners misunderstood the core concept behind this powerful language, and I am one of them. As the result, I decide to research and try to comprehend the fundamentals before go deeper with advanced tools such as frameworks or libraries. This post is more like my personal notes, which have been documented from [many sources](#credits) to have a clear and concise overview about Javascript.
 
+For hands-on practice after the overview, try these [JavaScript examples for prime numbers, Fibonacci, and GCD](/2022/05/29/basic-arithmetic-algorithm/).
+
 ## The History
 
 The 1990s was the period when internet have been adopted and many important technologies were created. At that Tim, two dominant browsers are Netscape’s Navigator and Microsoft’s Internet Explorer, with the well-know legal battle lately. In September 1995,  Brandan Eich, a Netscape programmer, developed a new scripting language in just 10 days. It was originally named Mocha, then LiveScript and, finally, JavaScript.
@@ -86,11 +88,11 @@ JavaScript is often described as a [prototype-based language](https://developer.
 
 ![The Javascript Object Cheat Sheet](/media/simple-notes-javascript/js-object-cheatsheet.jpg)
 
-## The Environment
+<h2 id="the-environment">The Environment</h2>
 
 Unlike most programming languages, the JavaScript language has no concept of input or output. It is designed to run as a scripting language in a host environment, and it is up to the host environment to provide mechanisms for communicating with the outside world. . The most common host environment is the browser, but JavaScript interpreters can also be found in a huge list of other places, including Adobe Acrobat, Adobe Photoshop, SVG images, Yahoo’s Widget engine, server-side environments such as  [Node.js](http://nodejs.org/) , NoSQL databases like the open source  [Apache CouchDB](http://couchdb.apache.org/) , embedded computers, complete desktop environments like  [GNOME](http://www.gnome.org/)  (one of the most popular GUIs for GNU/Linux operating systems), and others.
 
-## Credits
+<h2 id="credits">Credits</h2>
 
 * [https://blog.sessionstack.com/tagged/tutorial](https://blog.sessionstack.com/tagged/tutorial)
 * [https://ecma-international.org/ecma-262/](https://ecma-international.org/ecma-262/)

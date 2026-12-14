@@ -1,4 +1,4 @@
-# My personal site
+# truongphan.com
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/b8f49dbc-85ce-45d6-a0e1-08b0cb131f05/deploy-status)](https://app.netlify.com/sites/truongphan/deploys)
 
@@ -28,3 +28,11 @@ Keep the token server-side. Add Vercel Firewall rate rules for `POST /api/admin/
 ## Newsletter
 
 Article readers can subscribe from the article footer. They confirm their email before being added to the configured Resend Segment. Vercel creates a provider draft every Friday at 09:00 ICT from posts first published since the last sent weekly digest. Review, export, or explicitly send drafts in `/admin/newsletter/`. Create the Segment and set the newsletter variables in Vercel before enabling this flow.
+
+## Quotes
+
+`/admin/quotes/` uses the existing admin session. A private Vercel Blob store holds `quotes/quotes.json` and its covers. Publishing makes a quote and its cover available at `/quotes/` immediately. Unpublishing restricts both to the admin session again.
+
+Connect a private Blob store to the site in Vercel. The deployed app uses the store's managed credentials. For local maintenance, set `BLOB_READ_WRITE_TOKEN` using a server-only token from that store. A short-lived Vercel OIDC token with `BLOB_STORE_ID` also works. Set `GOOGLE_BOOKS_API_KEY` if your Google Books requests require a key.
+
+Validate the archive with `node scripts/import-wordcy-quotes.mjs --check /path/to/quotes-with-covers.zip`. Run the command without `--check` to import using the configured store. Existing IDs, edits, and visibility settings are preserved on reruns. Imported quotes start private, and new quotes default to public in the editor.

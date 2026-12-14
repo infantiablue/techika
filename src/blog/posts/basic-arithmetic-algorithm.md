@@ -15,6 +15,8 @@ tags:
 ---
 This is the place, where I keep snippets of Javascript algorithms to process mathematic problems with time complexity for reference later.
 
+If you’re new to the language, start with the [JavaScript fundamentals guide](/2021/01/14/simple-notes-javascript/) before working through these examples.
+
 ## Prime number
 
 ### Check if a number is a prime one ?

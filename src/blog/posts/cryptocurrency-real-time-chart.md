@@ -295,7 +295,9 @@ And the chart should display at `http://localhost:3000`
 
 ![Screenshot](https://cdn-images-1.medium.com/max/800/1*OH-qImBG0EJeHHMRA0zyBA.png)
 
-## Real-time updating
+## Updating the chart with polling
+
+This example refreshes on an interval. For a more recent implementation that handles overlapping requests, retries, and hidden tabs, see [polling, Server-Sent Events, and WebSockets in a live scoreboard](/2026/08/29/polling-sse-websockets/).
 
 Okay, to be honest, it's not a kind of real-time emit as WebSocket or Server-Sent Event technology to afford. There are two reasons for not using them. First of all, is that they are over-complicated for such a tiny project like this. Secondly, I can't find any free API provider, which supports those interfaces (please suggested me if you found anyone.) So, to make it simple enough, I just used `setInterval` function to keep updating the chart after a fixed period (normally 60 seconds, as we fetched data from the API). The data you got is almost real-time updated. Actually, we can set the interval time to be 1 second or shorter but it would be banned from the CoinGeckco API provider.
 To implement this procedure, we need a custom function to update the chart from Plotly.js like this.

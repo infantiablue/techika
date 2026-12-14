@@ -1,6 +1,6 @@
 ---
-title: CS50 Course from Harvard review
-description: My personal review about the course CS50x - Introduction to Computer Science from Harvard
+title: "Harvard CS50x Review: What I Learned in the Course"
+description: A firsthand review of Harvard CS50x, covering the lectures, problem sets, final projects, and how the course helped me learn web development.
 author: Truong Phan
 type: article
 status: published

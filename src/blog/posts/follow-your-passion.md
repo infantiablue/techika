@@ -1,5 +1,5 @@
 ---
-title: Why “Follow Your Passion” Is A Dangerous Advice
+title: Why “Follow Your Passion” Can Be Bad Career Advice
 description: >-
   Passion can be a useful starting point, but it is not a complete career plan.
   Sustainable work also needs skill, demand, resources, and room to change.

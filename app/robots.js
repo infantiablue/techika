@@ -1,1 +1,5 @@
-export default function robots() { return { rules: { userAgent: "*", allow: "/" }, sitemap: "https://truongphan.com/sitemap.xml", host: "https://truongphan.com" }; }
+import { siteUrl } from "../lib/seo";
+
+export default function robots() {
+  return { rules: { userAgent: "*", allow: "/" }, sitemap: `${siteUrl}/sitemap.xml` };
+}

@@ -7,7 +7,7 @@
     "check:content": "node scripts/check-content.mjs",
     "test": "node --test"
   },
-  "name": "techika",
+  "name": "truongphan",
   "version": "0.2.0",
   "description": "The personal site of Truong Phan",
   "repository": "https://github.com/infantiablue/techika",
@@ -19,6 +19,8 @@
   "dependencies": {
     "@emotion/is-prop-valid": "1.4.0",
     "@next/third-parties": "16.1.1",
+    "@vercel/blob": "^2.9.0",
+    "fflate": "^0.8.4",
     "gray-matter": "4.0.3",
     "next": "^16.3.3",
     "prismjs": "^1.30.0",

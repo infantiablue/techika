@@ -4,6 +4,14 @@ import { Header } from "../components/site";
 import { getPosts, selectFeaturedPost } from "../lib/posts";
 import { coverSize } from "../lib/media-rules";
 import { MountainLandscape } from "../components/mountain-landscape";
+import { JsonLd } from "../components/json-ld";
+import { pageMetadata, siteName, siteUrl } from "../lib/seo";
+
+export const metadata = pageMetadata({
+	path: "/",
+	title: "Truong Phan | Web Developer and Writer",
+	description: "Truong Phan writes practical guides on JavaScript, web development, and AI agents, and builds independent web projects.",
+});
 
 function formatDate(date) {
 	return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
@@ -16,6 +24,13 @@ export default function Home() {
 	return (
 		<>
 			<Header />
+			<JsonLd data={{
+				"@context": "https://schema.org",
+				"@graph": [
+					{ "@type": "WebSite", "@id": `${siteUrl}/#website`, name: siteName, url: `${siteUrl}/`, publisher: { "@id": `${siteUrl}/#person` } },
+					{ "@type": "Person", "@id": `${siteUrl}/#person`, name: siteName, url: `${siteUrl}/`, image: `${siteUrl}/assets/img/avatar.jpg`, sameAs: ["https://x.com/infantiablue", "https://github.com/infantiablue"] },
+				],
+			}} />
 			<main className='home' id='main-content'>
 				<MountainLandscape />
 				<section className='home-intro'>
@@ -26,6 +41,7 @@ export default function Home() {
 						<br />
 						lifelong learner.
 					</h1>
+					<p>I write about JavaScript, web development, and AI agents, and share what I learn from building <Link href="/projects/">independent web projects</Link>.</p>
 					<nav className='home-socials' aria-label='Find Truong Phan online'>
 						<a href='https://x.com/infantiablue'><span>X</span><strong>@infantiablue</strong><b aria-hidden='true'>↗</b></a>
 						<a href='https://github.com/infantiablue'><span>GitHub</span><strong>infantiablue</strong><b aria-hidden='true'>↗</b></a>
@@ -59,7 +75,9 @@ export default function Home() {
 					</div>
 				</section>
 				<footer className='home-footer'>
-					<Link href='/contact'>Contact</Link>
+					<Link href='/contact/'>Contact</Link>
+					{" · "}
+					<Link href='/credits/'>Credits</Link>
 				</footer>
 			</main>
 		</>
