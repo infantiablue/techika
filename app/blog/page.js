@@ -12,7 +12,11 @@ function topic({ tags }) {
 }
 
 export default function Blog() {
-  const sections = Object.entries(Object.groupBy(getPosts(), topic)).map(([title, posts]) => ({
+  const byTopic = Object.create(null);
+  for (const post of getPosts()) {
+    (byTopic[topic(post)] ??= []).push(post);
+  }
+  const sections = Object.entries(byTopic).map(([title, posts]) => ({
     title, posts, id: title.toLowerCase().replaceAll(" ", "-"),
   }));
   return (
