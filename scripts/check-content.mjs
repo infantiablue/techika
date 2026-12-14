@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { getAllPosts } from "../lib/posts.js";
+import { articleLinks } from "./article-links.mjs";
 
 const posts = getAllPosts();
 assert.equal(new Set(posts.map((post) => post.path)).size, posts.length, "post URLs must be unique");
@@ -16,7 +17,7 @@ for (const post of posts) {
 const published = posts.filter(post => post.status === "published");
 const articlePaths = new Set(published.map(post => post.path));
 for (const { slug, content } of [...published, { slug: "projects", content: fs.readFileSync("src/projects.md", "utf8") }]) {
-  for (const [, target] of content.matchAll(/(?:href="|\]\()(\/\d{4}\/[^"#?)\s]+)/g)) {
+  for (const target of articleLinks(content)) {
     assert.ok(articlePaths.has(target), `${slug} links to an unavailable article: ${target}`);
   }
 }

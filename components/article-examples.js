@@ -20,7 +20,11 @@ export function PropertyExample() {
         </select>
       </label>
       <label>Key
-        <input value={key} onChange={event => setKey(event.target.value)} />
+        <input value={key} onChange={event => setKey(event.target.value)}
+          onKeyDown={event => {
+            // The live preview shares the article editor's save form.
+            if (event.key === "Enter") event.preventDefault();
+          }} />
       </label>
       <p>Every object has an own <code>name</code> property. Try <code>name</code>, <code>toString</code> or <code>missing</code>.</p>
       <output>
