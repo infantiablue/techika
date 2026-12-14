@@ -10,6 +10,7 @@ date: 2021-05-19
 updated: '2026-11-29'
 tags:
   - javascript
+  - fundamentals
 ---
 JavaScript’s global `isNaN()` coerces its argument to a number before checking it. `Number.isNaN()` returns `true` only for the numeric value `NaN`.
 

@@ -83,6 +83,8 @@ Then create a new file `main.css` in `src/assets/css`:
 
 Then, we need to fetch the data from HackerNews to VueX store first. In the snippet below, I also set up the axios instance, so that we can re-use it later. The API from HackerNews to get top stories only return the IDs, so that we need to fetch each individual item after receiving the arrays.
 
+This fetch gives us one snapshot. To keep a tab current as stories change, compare [polling, SSE and WebSockets](/2026/08/29/polling-sse-websockets/). For a refresh loop that cleans up when you leave the page, see the [React price chart example](/2021/04/28/cryptocurrency-real-time-chart/).
+
 ```javascript
 
 import { createStore } from "vuex";

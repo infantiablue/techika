@@ -13,6 +13,13 @@ for (const post of posts) {
   if (post.featured) assert.ok(post.image && post.imageAlt, `${post.slug} needs a cover image and description to be featured`);
   assert.match(post.path, /^\/\d{4}\/\d{2}\/\d{2}\/.+\/$/, `${post.slug} has an invalid dated route`);
 }
+const published = posts.filter(post => post.status === "published");
+const articlePaths = new Set(published.map(post => post.path));
+for (const { slug, content } of [...published, { slug: "projects", content: fs.readFileSync("src/projects.md", "utf8") }]) {
+  for (const [, target] of content.matchAll(/(?:href="|\]\()(\/\d{4}\/[^"#?)\s]+)/g)) {
+    assert.ok(articlePaths.has(target), `${slug} links to an unavailable article: ${target}`);
+  }
+}
 for (const page of ["projects", "contact", "credits"]) {
   assert.ok(fs.statSync(path.join(process.cwd(), "src", `${page}.md`)).size > 0, `${page} content is missing`);
 }

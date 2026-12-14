@@ -9,6 +9,7 @@ imageAlt: JavaScript notes and object cheat sheet
 date: 2021-01-14
 tags:
   - javascript
+  - fundamentals
   - callback queue
   - event loop
 ---
@@ -85,6 +86,8 @@ greet("Truong", callNameBack);
 ## The Language
 
 JavaScript is often described as a [prototype-based language](https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/Object_prototypes) — to provide inheritance, objects can have a prototype object, which acts as a template object that it inherits methods and properties from.
+
+For example, an empty object inherits `toString`. Try the [interactive comparison of Object.hasOwn, hasOwnProperty and in](/2026/08/31/object-hasown-vs-hasownproperty-vs-in/) to see what changes when the prototype is removed. A separate example shows [why isNaN and Number.isNaN disagree about strings](/2021/05/19/isNaN-vs-Number_isNaN/).
 
 ![The Javascript Object Cheat Sheet](/media/simple-notes-javascript/js-object-cheatsheet.jpg)
 

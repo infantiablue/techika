@@ -9,6 +9,7 @@ imageAlt: JavaScript arithmetic algorithms for prime checks, Fibonacci, and grea
 date: 2022-05-29
 tags:
   - javascript
+  - fundamentals
   - algorithm
   - arithmetic
   - math

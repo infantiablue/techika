@@ -9,10 +9,11 @@ status: published
 image: >-
   /media/polling-sse-websockets/02baecb0-df9c-4eec-9c00-9175e606e04f-8f00d5dd-3cc8-497b-b550-8eb1bc927297-ai-cover.webp
 date: '2026-08-29'
-updated: '2026-11-29'
+updated: '2026-12-14'
 tags:
   - javascript
   - web-development
+  - api
   - polling
   - server-sent-events
   - websocket
@@ -29,6 +30,33 @@ The useful question is not, “Which real-time technology should I use?” It is
 In this tutorial, we will build a working football scoreboard with Node.js and API-Football. We will begin with normal HTTP polling, then make it reliable by preventing overlapping requests, backing off failures, pausing hidden tabs, and showing when the data may be stale.
 
 After the demo works, we will compare it with Server-Sent Events (SSE) and WebSockets. The goal is not to choose the most advanced technology. It is to choose the smallest one that keeps the product's promise.
+
+<h2 id="traffic">How much traffic does a scoreboard generate?</h2>
+
+<fieldset name="transport-cost"></fieldset>
+
+These are browser requests to your server. If 100 viewers poll every 15 seconds, that makes 24,000 requests per hour. A shared server cache refreshed once a minute can serve them with just 60 upstream reads per hour. Coordinate refreshes so concurrent requests share a single fetch.
+
+## A five-second comparison you can reproduce
+
+One local Python server published the integers 1 through 20 at 250 ms intervals. Three clients observed the same changes over loopback. The polling client waited 100 ms after each response. The other two kept their streams open. Each client received all 20 changes.
+
+| Transport | Requests or upgrades | Response bodies or events | Data received | Median change-to-read delay |
+| --- | ---: | ---: | ---: | ---: |
+| HTTP polling | 50 | 50 | 75 bytes | 53.04 ms |
+| SSE | 1 | 20 | 191 bytes | 0.54 ms |
+| WebSocket | 1 | 20 | 31 bytes | 0.61 ms |
+
+[Download the scoreboard benchmark](/examples/scoreboard.py) and run it locally with Python 3.10 or newer in a virtual environment.
+
+```bash
+python3 -m pip install aiohttp
+python3 scoreboard.py
+```
+
+The timer starts when the server changes the score and stops when the client reads the update. This run used Python 3.10 and aiohttp 3.9.0 in one event loop, with SSE sent first. The small gap between the push methods says little about their relative speed. Polling spent most of its time waiting for the next check.
+
+The byte count includes SSE’s `data: ` prefix and blank line, which add eight bytes per score. It excludes HTTP headers, chunk boundaries, WebSocket frames, TLS and TCP overhead. For a bandwidth budget, measure wire traffic with your actual payloads and proxy. A one-digit score exaggerates the share spent on formatting.
 
 ## Begin with the freshness promise
 

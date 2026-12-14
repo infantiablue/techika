@@ -1,22 +1,24 @@
 ---
-title: 'Object.hasOwn() vs hasOwnProperty() vs in: JavaScript Property Checks'
-description: >-
-  Understand the difference between Object.hasOwn(), hasOwnProperty(), and the
-  in operator in JavaScript. Includes edge cases, performance notes, and a
-  polyfill for older environments.
+title: 'Object.hasOwn() vs hasOwnProperty() vs in Explained'
+description: Compare JavaScript property checks with an interactive example. Try inherited keys, objects without prototypes and a shadowed hasOwnProperty method.
 author: Truong Phan
 type: article
 status: published
 image: /media/object-hasown-vs-hasownproperty-vs-in/property-check-showdown-cover.png
 date: '2026-08-31'
-updated: '2026-11-29'
+updated: '2026-12-14'
 tags:
   - javascript
+  - fundamentals
 imageAlt: >-
   JavaScript property check comparison showing Object.hasOwn, hasOwnProperty,
   and in operator
 ---
 Use `Object.hasOwn(obj, key)` to check whether a JavaScript object defines a property itself. Use `key in obj` when inherited properties should count. For example, `"toString" in {}` is `true` because the method is inherited, while `Object.hasOwn({}, "toString")` is `false`.
+
+Both `Object.hasOwn()` and `hasOwnProperty()` check ownership. The difference is where the function lives. An object can shadow or lack `hasOwnProperty()`. Calling the static method on `Object` avoids that dependency.
+
+<fieldset name="property-check"></fieldset>
 
 ## When to Use Which
 
@@ -27,7 +29,6 @@ Use `Object.hasOwn(obj, key)` to check whether a JavaScript object defines a pro
 | Need prototype chain included | `"key" in obj` |
 | Dictionary objects (`Object.create(null)`) | `Object.hasOwn(obj, key)` |
 | Security-sensitive / untrusted objects | `Object.hasOwn(obj, key)` |
-| Quick REPL / one-liners | `"key" in obj` (shortest) |
 
 ## The Three Contenders
 
@@ -111,131 +112,49 @@ const dog = new Dog("Rex");
 
 Object.hasOwn(dog, "speak");     // false — it's on the prototype
 dog.hasOwnProperty("speak");     // false
-"speak" in dog;                  // true — finds it on Animal.prototype
+"speak" in dog;                  // true — finds it on Dog.prototype
 
 // Practical use: checking if a method exists anywhere in the chain
-if ("speak" in dog) {
+if (typeof dog.speak === "function") {
   dog.speak();  // safe to call
 }
 ```
 
-The `in` operator is also the only way to check for properties on `null`/`undefined` without throwing:
+## What happens with null or undefined?
 
-```javascript
-// These throw:
-null.hasOwnProperty("x");
-Object.hasOwn(null, "x");
-
-// This works:
-"x" in null;  // false (but also: don't do this)
-```
-
-Actually, `"x" in null` throws `TypeError` too. The only safe check on `null`/`undefined` is `Object.hasOwn()` — it returns `false` instead of throwing:
-
-```javascript
-Object.hasOwn(null, "x");        // false
-Object.hasOwn(undefined, "x");   // false
-```
-
-Wait, let me verify that:
-
-```javascript
-> Object.hasOwn(null, "x")
-TypeError: Cannot convert undefined or null to object
-```
-
-Right — `Object.hasOwn()` also throws on `null`/`undefined`. The only truly safe universal check is a helper:
+All three checks throw a `TypeError` for `null` and `undefined`. Guard the input if a missing record is normal. A missing key and a key whose value is `undefined` are different cases.
 
 ```javascript
 function hasProp(obj, key) {
   return obj != null && Object.hasOwn(obj, key);
 }
+
+hasProp(null, "price");                 // false
+hasProp({}, "price");                   // false
+hasProp({ price: undefined }, "price"); // true
 ```
 
-## Performance: Does It Matter?
+For a PATCH request, that distinction can decide whether to leave a field untouched or clear it. Validate the value separately before applying the update.
 
-Microbenchmarks show negligible differences in modern engines:
+## Browser support and older runtimes
+
+[MDN lists Object.hasOwn as widely available since March 2022](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn#browser_compatibility). For a library that also runs on older engines, use a local fallback.
 
 ```javascript
-const obj = { a: 1, b: 2, c: 3 };
-const ITERATIONS = 10_000_000;
-
-console.time("Object.hasOwn");
-for (let i = 0; i < ITERATIONS; i++) Object.hasOwn(obj, "a");
-console.timeEnd("Object.hasOwn");  // ~180ms
-
-console.time("hasOwnProperty");
-for (let i = 0; i < ITERATIONS; i++) obj.hasOwnProperty("a");
-console.timeEnd("hasOwnProperty"); // ~170ms
-
-console.time("in operator");
-for (let i = 0; i < ITERATIONS; i++) "a" in obj;
-console.timeEnd("in operator");    // ~200ms
+const owns = Object.hasOwn || ((obj, key) =>
+  Object.prototype.hasOwnProperty.call(obj, key)
+);
 ```
 
-Differences are ~10-20% — noise in real applications. Choose for correctness, not speed. The JIT optimizes all three heavily.
+## When to use Reflect.has()
 
-## The "Just Use `Object.hasOwn()`" Rule
-
-For application code in 2024+, `Object.hasOwn()` is the default choice:
-
-- No prototype chain surprises
-- Works on `Object.create(null)` objects
-- Can't be shadowed
-- Clear intent: "own property only"
-- Standardized in ES2022, supported everywhere (Chrome 93+, Firefox 92+, Safari 15.4+, Node 16.9+)
-
-The only reason to reach for something else:
-- **`in` operator** when you explicitly want prototype-inclusive checks
-- **Polyfill** when supporting ancient environments (IE11, old Node)
-
-## Polyfill for `Object.hasOwn()`
-
-If you need to support pre-ES2022 environments, here's a spec-compliant polyfill:
+Like `in`, [Reflect.has](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/has) includes inherited keys and requires an object as the target. It is useful when you need a function, for example as the default implementation of a proxy’s `has` trap.
 
 ```javascript
-if (!Object.hasOwn) {
-  Object.hasOwn = function(object, property) {
-    if (object == null) {
-      throw new TypeError("Cannot convert undefined or null to object");
-    }
-    return Object.prototype.hasOwnProperty.call(Object(object), property);
-  };
-}
+Reflect.has({}, "toString"); // true
+Reflect.has("abc", "length"); // TypeError
+Object.hasOwn("abc", "length"); // true, the string is boxed
 ```
-
-Key details this handles:
-- Throws `TypeError` on `null`/`undefined` (matches spec)
-- Coerces primitives via `Object(object)` so `Object.hasOwn("foo", "length")` works
-- Uses `call` to avoid shadowing issues
-
-**Mini version** (if you control the call sites and never pass `null`/`undefined`):
-
-```javascript
-if (!Object.hasOwn) {
-  Object.hasOwn = (obj, prop) => Object.prototype.hasOwnProperty.call(obj, prop);
-}
-```
-
-
-## Bonus: `Reflect.has()` — The Fourth Option
-
-`Reflect.has(obj, key)` exists and behaves like the `in` operator (prototype-inclusive):
-
-```javascript
-Reflect.has(user, "name");      // true
-Reflect.has(user, "toString");  // true — checks prototype
-```
-
-It throws on `null`/`undefined` like `Object.hasOwn()`. The difference from `in`:
-- `Reflect.has()` is a function (can be passed as callback)
-- `Reflect.has()` returns `false` for non-objects instead of throwing (wait, it throws too)
-
-```javascript
-Reflect.has(null, "x");  // TypeError
-```
-
-So `Reflect.has()` is essentially `in` as a function. Use it when you need a callable (e.g., `Object.keys(obj).filter(Reflect.has.bind(null, obj))`), otherwise `in` is more readable.
 
 ## Real-World Anti-Patterns
 
@@ -295,20 +214,6 @@ for (const key in obj) {
 
 `for...in` iterates enumerable properties including inherited ones. `Object.hasOwn()` filters to own properties only.
 
-## Browser Support Reality Check (2024)
-
-| Environment | `Object.hasOwn` |
-|---|---|
-| Chrome | 93+ (Jun 2021) |
-| Firefox | 92+ (Sep 2021) |
-| Safari | 15.4+ (Mar 2022) |
-| Edge | 93+ (Sep 2021) |
-| Node.js | 16.9+ (Sep 2021) |
-| Deno | 1.14+ (Sep 2021) |
-| Bun | 1.0+ (Sep 2023) |
-
-If your `browserslist` targets "last 2 versions" or "defaults", you're covered. IE11 needs the polyfill.
-
 ## Summary
 
 When you need to check a property’s value after confirming it exists, see [how JavaScript’s isNaN() and Number.isNaN() handle coercion](/2021/05/19/isNaN-vs-Number_isNaN/).
@@ -316,6 +221,3 @@ When you need to check a property’s value after confirming it exists, see [how
 - **`Object.hasOwn(obj, key)`** — modern default. Safe, explicit, unshadowable.
 - **`obj.hasOwnProperty(key)`** — legacy. Breaks on `Object.create(null)` and shadowed methods. Avoid in new code.
 - **`"key" in obj`** — prototype-inclusive. Use when you *want* inherited properties.
-- **Polyfill** — 3 lines, spec-compliant, drop it in and forget it.
-
-Pick one, be consistent, and stop bikeshedding in PR reviews.

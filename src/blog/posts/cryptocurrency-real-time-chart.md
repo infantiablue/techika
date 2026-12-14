@@ -1,366 +1,141 @@
 ---
-title: Build a Real-Time Cryptocurrency Chart with React and Plotly
-description: How to make a basic cryptocurrency chart app with (near) real-time updating, by using Vite, React Hooks, and Plotly
+title: 'React Crypto Price Chart with Plotly and Live ETH Data'
+description: Plot ETH-USD minute closes in React using Coinbase candles and Plotly. Sort timestamps, avoid overlapping polls and keep the chart visible when a refresh fails.
 author: Truong Phan
 type: article
 status: published
 image: /media/cryptocurrency-real-time-chart/banner.jpg
 imageAlt: Real-time cryptocurrency price chart interface
 date: 2021-04-28
+updated: '2026-12-14'
 tags:
   - javascript
   - react
   - useeffect
   - plotly
+  - polling
+  - api
+  - vite
 ---
-Recently, I've made a small investment in ETH cryptocurrency via a local exchange market. I would like to check my investment in my spare time and make a call to buy more or sell. Unfortunately, the exchange market doesn't provide me a chart, but they just have simple APIs to keep tracking of the portfolio balance, and currently ask and bid price by local currency. As the result, it is quite annoyed to keep tracking the trend. Finally, I decided to write a basic price chart for my personal use (I've combined some APIs from the local exchange to included more statistics for my private application). Turns out, making this chart project is more interesting than I expected, and I totally got satisfied when see it's running in real-time.
-To begin, I've done some researches to find a solution to provide data for this mini-project. There are some outstanding packages, such as yfinance by Ran Aroussi. I've made some prototypes but, this solution needs a back-end server running and I really don't want to maintain one more server for such a tiny application like this. Fortunately, CoinGecko has provided a wonderful set of APIs for free.
+I built my first ETH chart because my exchange showed a balance and a price, but I wanted to see the trend. A useful chart needs two things that a single price can hide. Which market produced the price? How old is the last observation?
 
-Let start or you can take a look at the [live demo](https://techika-cryptocurrency-chart.netlify.app/) here.
+This version draws the latest 60 available **ETH-USD minute closes on Coinbase Exchange**. It refreshes a line chart about once a minute and shows the last candle’s start time in UTC. The current bucket can still change. For a trade-by-trade feed, see [when to switch from polling to SSE or WebSockets](/2026/08/29/polling-sse-websockets/).
 
-Firstly, I used my favorite bundle tooling Vite to scaffold the project, with react template. You may use create-react-app for your own taste.
+## Start a React project
 
-```bash
-yarn create @vitejs/app trading-chart --template react
-```
-
-Then, enter to the `trading-chart` directory and install required packages before running the development server:
+Use Node.js 22.12 or later. In an empty directory, install React, Vite and the basic Plotly bundle. The basic bundle includes the scatter trace we need for a line chart.
 
 ```bash
-cd trading-chart
-yarn
-yarn dev
+npm init -y
+npm install react@19 react-dom@19 plotly.js-basic-dist-min@3
+npm install -D vite@7
 ```
 
-Below is the current directory structure.
-
-![Initial project strucutre](https://cdn-images-1.medium.com/max/800/1*pcnjrkhSvuzdXjZCM7bKPQ.png)
-
-Then, open the browser and enter `http://localhost:3000` and you will see the demo page from Vite. Now, we change the index.html file to included third-party libraries and Bootstrap CSS framework for UI.
+Create `index.html` in the project root.
 
 ```html
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Realtime Chart</title>
-
-		<link
-			href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
-			rel="stylesheet"
-			integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
-			crossorigin="anonymous"
-		/>
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" />
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
-		<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-	</head>
-	<body>
-	  <nav class="navbar navbar-expand-lg navbar-light bg-light">
-			<span class="text-capitalize ps-3">
-				<a class="navbar-brand text-primary fw-bold" href="/"> <img src="/ico/eth.png" />ETH Chart </a>
-			</span>
-		</nav>
-		<div id="root"></div>
-		<script type="module" src="/src/main.jsx"></script>
-	</body>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ETH-USD minute closes</title>
+  <div id="root"></div>
+  <script type="module" src="/main.jsx"></script>
 </html>
-
 ```
 
-## Initialize the chart
+## Read the right price
 
-In the next steps, we will use useEffect to fetch data from CoinGecko API, then processing it before handling it to Plotly.js to draw. The URL is fetched is:
+Open the [public candles endpoint](https://api.exchange.coinbase.com/products/ETH-USD/candles?granularity=60). Each row contains the bucket start in Unix seconds, low, high, open, close and volume. The close is at index 4. Multiplying the timestamp by 1,000 converts seconds to JavaScript milliseconds.
 
-```bash
-https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=1&interval=1m
-```
+A common mistake is to take the last row as the newest. In the response I checked, the first two timestamps were `1797230580` and `1797230520`. A line drawn in that order runs backwards. Sort before taking the last 60 rows. [Coinbase can omit buckets without trades](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles), so 60 observations can span more than an hour.
 
-The response will supply us with prices, market capital, and total trading volumes, against USD. An individual item will be in an array format with timestamp and value as screenshots below:
+## Draw the chart and refresh it safely
 
-![API Response](https://cdn-images-1.medium.com/max/800/1*6ipocAC6U-VXkFwvP7hHqg.png)
+Save this as `main.jsx` next to the HTML file.
 
-As the tiny scope of this project, I just gonna use Fetch API with a wrapper for handling errors I wrote for previous projects. I created a new file utils.js in the src folder.
+```jsx
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import Plotly from "plotly.js-basic-dist-min";
 
-```javascript
+const url = "https://api.exchange.coinbase.com/products/ETH-USD/candles?granularity=60";
 
-const callAPI = async (url) => {
-	let response = await fetch(url, {
-		headers: {
-			"Content-Type": "application/json",
-			Accept: "application/json",
-		},
-	});
-	if (!response.ok) {
-		const message = `An error has occured: ${response.status}`;
-		throw new Error(message);
-	}
-	return response.json();
-};
-
-export default callAPI;
-```
-
-Then, I wrote a function in `App.jsx` that make a request to get data and processing into the data dictionary as below for upcoming steps:
-
-```javascript
-
-const fetchData = async () => {
-  let data = { index: [], price: [], volumes: [] };
-  let result = await callAPI("https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=1&interval=1m");
-  for (const item of result.prices) {
-      data.index.push(item[0]);
-      data.price.push(item[1]);
+function closes(rows) {
+  if (!Array.isArray(rows) || !rows.length ||
+      !rows.every(row => Array.isArray(row) &&
+        Number.isSafeInteger(row[0]) && Number.isFinite(row[4]))) {
+    throw new Error("Invalid candle data");
   }
-  for (const item of result.total_volumes) data.volumes.push(item[1]);
-  return data;
-};
-```
-
-Another function to initialize the chart, using API from Plotly.js, and the above `data` as input. You may want to take a look at its [official document](https://plotly.com/javascript/) to explore more features. Basically, in the chunk of code below, I pass the data object to draw 2 line charts, one is for prices and one is for trading volumes with the x-axis is time series.
-
-```javascript
-
-const initChart = (data) => {
-		let trace_price = {
-			name: "Price ($)",
-			x: data.index.map((t) => new Date(t)),
-			y: data.price,
-			xaxis: "x",
-			yaxis: "y1",
-			type: "scatter",
-			mode: "lines+markers",
-			marker: { color: "blue", size: 3 },
-		};
-		let trace_volumes = {
-			name: "Volumne ($B)",
-			x: data.index.map((t) => new Date(t)),
-			y: data.volumes,
-			xaxis: "x",
-			yaxis: "y2",
-			type: "bar",
-			barmode: "relative",
-			marker: {
-				color: "rgb(49,130,189)",
-				opacity: 0.7,
-			},
-		};
-		let layout = {
-			autosize: true,
-			height: "100%",
-			margin: {
-				l: 50,
-				r: 20,
-				t: 35,
-				pad: 3,
-			},
-			showlegend: false,
-			xaxis: {
-				domain: [1, 1],
-				anchor: "y2",
-			},
-			yaxis: {
-				domain: [0.1, 1],
-				anchor: "x",
-			},
-			yaxis2: {
-				showticklabels: false,
-				domain: [0, 0.1],
-				anchor: "x",
-			},
-			grid: {
-				roworder: "bottom to top",
-			},
-		};
-		let config = { responsive: true };
-		let series = [trace_price, trace_volumes];
-		Plotly.newPlot("chart", series, layout, config);
-	};
-```
-
-Next, `useEffect` and `useState` gonna be used to set up the data and calculate the latest price of ETH.
-
-```javascript
-
-const [latestPrice, setLatestPrice] = useState(0);
-
-useEffect(() => {
-	fetchData().then((chartData) => {
-		initChart(chartData);
-		setLatestPrice(parseFloat(chartData.price[chartData.price.length - 1]).toFixed(2));
-	});
-}, []);
-```
-
-In fact, the empty array, which was passed to `useEffect` is not a good design pattern. It informed useEffect to call the function once, and it's good for now. We gonna refactor it in the next part.
-Now, assembly everything, we have a complete `App.jsx` file as beblow.
-
-```javascript
-
-import React, { useState, useEffect } from "react";
-import callAPI from "./utils";
-
-function App() {
-	const [latestPrice, setLatestPrice] = useState(0);
-
-	useEffect(() => {
-		fetchData().then((chartData) => {
-			initChart(chartData);
-			setLatestPrice(parseFloat(chartData.price[chartData.price.length - 1]).toFixed(2));
-		});
-	}, []);
-
-	const fetchData = async () => {
-		let data = { index: [], price: [], volumes: [] };
-		let result = await callAPI("https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=1&interval=1m");
-		for (const item of result.prices) {
-			data.index.push(item[0]);
-			data.price.push(item[1]);
-		}
-		for (const item of result.total_volumes) data.volumes.push(item[1]);
-		return data;
-	};
-
-	const initChart = (data) => {
-		let trace_price = {
-			name: "Price ($)",
-			x: data.index.map((t) => new Date(t)),
-			y: data.price,
-			xaxis: "x",
-			yaxis: "y1",
-			type: "scatter",
-			mode: "lines+markers",
-			marker: { color: "blue", size: 3 },
-		};
-		let trace_volumes = {
-			name: "Volumne ($B)",
-			x: data.index.map((t) => new Date(t)),
-			y: data.volumes,
-			xaxis: "x",
-			yaxis: "y2",
-			type: "bar",
-			barmode: "relative",
-			marker: {
-				color: "rgb(49,130,189)",
-				opacity: 0.7,
-			},
-		};
-		let layout = {
-			autosize: true,
-			height: "100%",
-			margin: {
-				l: 50,
-				r: 20,
-				t: 35,
-				pad: 3,
-			},
-			showlegend: false,
-			xaxis: {
-				domain: [1, 1],
-				anchor: "y2",
-			},
-			yaxis: {
-				domain: [0.1, 1],
-				anchor: "x",
-			},
-			yaxis2: {
-				showticklabels: false,
-				domain: [0, 0.1],
-				anchor: "x",
-			},
-			grid: {
-				roworder: "bottom to top",
-			},
-		};
-		let config = { responsive: true };
-		let series = [trace_price, trace_volumes];
-		Plotly.newPlot("chart", series, layout, config);
-	};
-
-	return (
-		<>
-			<h2 className='text-center text-primary'>$ {latestPrice}</h2>
-			<div id='chart' className='p-0 m-0'></div>
-		</>
-	);
+  return rows.map(row => ({ time: row[0], price: row[4] }))
+    .sort((a, b) => a.time - b.time).slice(-60);
 }
 
-export default App;
+function Chart() {
+  const plot = useRef(null);
+  const [latest, setLatest] = useState("");
+  const [status, setStatus] = useState("Loading prices…");
+
+  useEffect(() => {
+    const element = plot.current;
+    const controller = new AbortController();
+    let timer;
+
+    async function refresh() {
+      try {
+        const response = await fetch(url, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const points = closes(await response.json());
+        if (controller.signal.aborted) return;
+
+        const times = points.map(p => new Date(p.time * 1000).toISOString());
+        await Plotly.react(element, [{
+          type: "scatter", mode: "lines",
+          x: times, y: points.map(p => p.price)
+        }], {
+          xaxis: { type: "date", title: { text: "Minute start (UTC)" } },
+          yaxis: { tickprefix: "$", automargin: true }
+        }, { responsive: true });
+
+        if (controller.signal.aborted) return;
+        setLatest("$" + points.at(-1).price.toFixed(2) + " · " + times.at(-1));
+        setStatus("Checked at " + new Date().toISOString());
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setStatus("Refresh failed (" + error.message + "). Retrying in one minute.");
+      }
+      timer = setTimeout(refresh, 60000);
+    }
+
+    refresh();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      Plotly.purge(element);
+    };
+  }, []);
+
+  return <main>
+    <h1>Coinbase ETH-USD</h1>
+    <p>{latest}</p>
+    <p role="status">{status}</p>
+    <div ref={plot} />
+  </main>;
+}
+
+createRoot(document.getElementById("root")).render(<Chart />);
 ```
 
-And the chart should display at `http://localhost:3000`
+Run `npx vite` and open the local URL. The example uses modern browsers with [AbortSignal.any()](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static). The timeout limits a slow request. Unmounting cancels the fetch, clears the next timer and releases the plot.
 
-![Screenshot](https://cdn-images-1.medium.com/max/800/1*OH-qImBG0EJeHHMRA0zyBA.png)
+## Check the failure cases
 
-## Updating the chart with polling
+1. **A slow response.** A four-second fetch followed by a 60-second timeout means about 64 seconds between starts. Only one fetch runs at a time.
+2. **A failed refresh.** After the first chart loads, switch DevTools to Offline for one refresh. The old price and candle timestamp should remain visible beside a retry message. Restore the network to recover on the next poll.
+3. **An unchanged minute.** Compare the candle time with the check time. Replacing the series with `Plotly.react` lets a revised close replace the previous value for that minute. Blindly appending would draw a duplicate.
 
-This example refreshes on an interval. For a more recent implementation that handles overlapping requests, retries, and hidden tabs, see [polling, Server-Sent Events, and WebSockets in a live scoreboard](/2026/08/29/polling-sse-websockets/).
+For a shared dashboard, cache a single upstream response and respect the provider’s rate limits. The [scoreboard traffic calculator](/2026/08/29/polling-sse-websockets/#traffic) shows how quickly requests multiply across tabs.
 
-Okay, to be honest, it's not a kind of real-time emit as WebSocket or Server-Sent Event technology to afford. There are two reasons for not using them. First of all, is that they are over-complicated for such a tiny project like this. Secondly, I can't find any free API provider, which supports those interfaces (please suggested me if you found anyone.) So, to make it simple enough, I just used `setInterval` function to keep updating the chart after a fixed period (normally 60 seconds, as we fetched data from the API). The data you got is almost real-time updated. Actually, we can set the interval time to be 1 second or shorter but it would be banned from the CoinGeckco API provider.
-To implement this procedure, we need a custom function to update the chart from Plotly.js like this.
-
-```javascript
-
-const updateChart = (data) => {
-	let trace_price = {
-		x: [data.index.map((t) => new Date(t))],
-		y: [data.price],
-	};
-	let trace_volumes = {
-		x: [data.index.map((t) => new Date(t))],
-		y: [data.volumes],
-	};
-
-	Plotly.update("chart", trace_price, {}, 0);
-	Plotly.update("chart", trace_volumes, {}, 1);
-};
-```
-
-Then, we add interval time to `useEffect`
-
-```javascript
-
-useEffect(() => {
-	fetchData().then((chartData) => {
-		initChart(chartData);
-		setLatestPrice(parseFloat(chartData.price[chartData.price.length - 1]).toFixed(2));
-	});
-	const timerID = setInterval(() => {
-		fetchData().then((chartData) => {
-			updateChart(chartData);
-			setLatestPrice(parseFloat(chartData.price[chartData.price.length - 1]).toFixed(2));
-		});
-	}, 1000 * 60);
-	return () => {
-		clearInterval(timerID);
-	};
-}, []);
-	useEffect(() => {
-	fetchData().then((chartData) => {
-		initChart(chartData);
-		setLatestPrice(parseFloat(chartData.price[chartData.price.length - 1]).toFixed(2));
-	});
-	const timerID = setInterval(() => {
-		fetchData().then((chartData) => {
-			updateChart(chartData);
-			setLatestPrice(parseFloat(chartData.price[chartData.price.length - 1]).toFixed(2));
-		});
-	}, 1000 * 60);
-	return () => {
-		clearInterval(timerID);
-	};
-}, []);
-
-```
-
-And voila, we've finished a real-time USD/ETH chart. Quick and easy. In the completed code, I've added the blink effect whenever the chart is updated, as well as the loading message.
-
-[Live Demo](https://techika-cryptocurrency-chart.netlify.app/)
-[Source Code](https://github.com/infantiablue/cryptocurrency-chart)
-
-## Credits
-
-- Unsplash image by [@markuswinkler](https://twitter.com/markuswinkler)
+The [original 2021 project](https://github.com/infantiablue/cryptocurrency-chart) used CoinGecko. This edition uses a different feed and refresh loop. Cover photograph by [Markus Winkler](https://twitter.com/markuswinkler).

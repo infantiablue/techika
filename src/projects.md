@@ -60,6 +60,8 @@ title: Projects
     <h2 id="project-archive">The archive</h2>
   </div>
   <div class="archive-grid">
+    <article><h3>Live Scoreboard</h3><p>Build a football scoreboard and <a href="/2026/08/29/polling-sse-websockets/">compare polling, SSE and WebSockets</a> with a reproducible latency test.</p></article>
+    <article><h3>ETH price chart</h3><p>Plot minute candles and handle delayed responses in the <a href="/2021/04/28/cryptocurrency-real-time-chart/">React and Plotly tutorial</a>.</p></article>
     <article><h3>Expensify</h3><p>A personal finance tracker built with Django and vanilla JavaScript. Read about the coursework in <a href="/2021/05/24/cs50-review/">my Harvard CS50x review</a>.</p><a href="https://github.com/infantiablue/expensify" target="_blank" rel="noopener noreferrer">View Expensify repository <span aria-hidden="true">↗</span></a></article>
     <article><h3>Convertca</h3><p>A YouTube-to-audio converter built as an early full-stack web experiment.</p><a href="https://github.com/infantiablue/converter" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a></article>
     <article><h3>HackerNews Reader</h3><p>A Vue and Vite reader for the day’s top Hacker News stories. Follow the <a href="/2021/01/09/build-hackernews-reader-vuejs-tailwind-p1/">Vue 3 Hacker News reader tutorial</a> to build it.</p><a href="https://github.com/infantiablue/vhnews" target="_blank" rel="noopener noreferrer">View HackerNews Reader repository <span aria-hidden="true">↗</span></a></article>
