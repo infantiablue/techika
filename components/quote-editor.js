@@ -22,6 +22,7 @@ export function QuoteEditor({ quote }) {
   const [preview, setPreview] = useState("");
   const [text, setText] = useState(quote?.text || "");
   const [saving, setSaving] = useState(false);
+  const submitLabel = quote ? (saving ? "Saving…" : "Save Quote") : (saving ? "Publishing…" : "Publish Quote");
   const [error, setError] = useState("");
   const [duplicate, setDuplicate] = useState(null);
 
@@ -175,13 +176,13 @@ export function QuoteEditor({ quote }) {
         <small id="quote-length" className={styles.help}>{text.length.toLocaleString()} characters</small>
         <div className={styles.columns}>
           <label>Page Number (optional) <input name="page" type="number" min="1" max="2147483647" step="1" defaultValue={quote?.page || ""} /></label>
-          <label className={styles.check}><input name="is_public" type="checkbox" defaultChecked={quote?.is_public ?? true} /> Make this quote public</label>
+          {quote && <label className={styles.check}><input name="is_public" type="checkbox" defaultChecked={quote.is_public} /> Make this quote public</label>}
         </div>
         {quote && <label className={styles.check}><input name="pinned" type="checkbox" defaultChecked={quote.pinned} /> Pin this quote</label>}
       </fieldset>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.actions}>
-        <button className={styles.primary} disabled={saving} type="submit">{saving ? "Saving…" : "Save Quote"}</button>
+        <button className={styles.primary} disabled={saving} type="submit">{submitLabel}</button>
         <Link href="/admin/quotes/" className={styles.secondary}>Cancel</Link>
       </div>
     </form>

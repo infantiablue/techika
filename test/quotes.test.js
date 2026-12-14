@@ -9,15 +9,19 @@ const id = "285164bb-7697-43a1-a942-3c7dcf266219";
 const version = "264e0455-b2a3-4a8e-a36d-c35eaf964aa1";
 const entry = { id, text: "It’s a fine day!", book: "The Book", author: "A. Writer" };
 
-test("quote form validates required fields and page, and defaults omitted visibility to private", () => {
+test("new quotes are public and edits can change visibility", () => {
   const form = new FormData();
   assert.throws(() => parseQuoteForm(form), /quote text/);
   for (const [key, value] of Object.entries({ text: " A quote ", book: "The Book", author: "A. Writer", page: "12" })) {
     form.set(key, value);
   }
   assert.deepEqual(parseQuoteForm(form), {
-    text: "A quote", book: "The Book", author: "A. Writer", page: 12, is_public: false, pinned: false,
+    text: "A quote", book: "The Book", author: "A. Writer", page: 12, is_public: true, pinned: false,
   });
+  form.set("is_public", "off");
+  assert.equal(parseQuoteForm(form).is_public, true);
+  form.set("id", id);
+  assert.equal(parseQuoteForm(form).is_public, false);
   form.set("is_public", "on");
   assert.equal(parseQuoteForm(form).is_public, true);
   form.set("page", "1.5");

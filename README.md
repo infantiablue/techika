@@ -35,4 +35,4 @@ Article readers can subscribe from the article footer. They confirm their email 
 
 Connect a private Blob store to the site in Vercel. The deployed app uses the store's managed credentials. For local maintenance, set `BLOB_READ_WRITE_TOKEN` using a server-only token from that store. A short-lived Vercel OIDC token with `BLOB_STORE_ID` also works. Set `GOOGLE_BOOKS_API_KEY` if your Google Books requests require a key.
 
-Validate the archive with `node scripts/import-wordcy-quotes.mjs --check /path/to/quotes-with-covers.zip`. Run the command without `--check` to import using the configured store. Existing IDs, edits, and visibility settings are preserved on reruns. Imported quotes start private, and new quotes default to public in the editor.
+Validate the archive with `node scripts/import-wordcy-quotes.mjs --check /path/to/quotes-with-covers.zip`. Run the command without `--check` to import using the configured store. Existing IDs, edits, and visibility settings are preserved on reruns. New archive imports start private for review. Quotes created in the editor publish on save and can be unpublished from the edit screen.

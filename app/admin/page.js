@@ -8,13 +8,30 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   if (!await hasAdminSession()) return <AdminLogin />;
 
-  const { articles, media } = await getAdminState();
+  const heading = <header className="media-studio-header"><div><p className="eyebrow">Truong Phan publishing</p><h1>Dashboard</h1><p>Write, review, and publish from one quiet workspace.</p></div></header>;
+  const state = await getAdminState().catch((error) => {
+    console.error("Could not load the admin dashboard publishing data.", error);
+    return null;
+  });
+
+  if (!state) {
+    return <main className="admin-shell"><section className="admin-dashboard">
+      {heading}
+      <p role="status">Article and media data are unavailable. You can still manage quotes and newsletters.</p>
+      <nav className="admin-dashboard-actions" aria-label="Available publishing tools">
+        <Link href="/admin/quotes/"><strong>Quotes</strong><small>Add and edit quotes.</small></Link>
+        <Link href="/admin/newsletter/"><strong>Newsletter</strong><small>Manage newsletter drafts.</small></Link>
+      </nav>
+    </section></main>;
+  }
+
+  const { articles, media } = state;
   const published = articles.filter((article) => article.status === "published");
   const drafts = articles.length - published.length;
   const featured = published.find((article) => article.featured);
 
   return <main className="admin-shell"><section className="admin-dashboard">
-    <header className="media-studio-header"><div><p className="eyebrow">Truong Phan publishing</p><h1>Dashboard</h1><p>Write, review, and publish from one quiet workspace.</p></div></header>
+    {heading}
     <section className="admin-dashboard-lead">
       <div><p className="eyebrow">Currently featured</p><h2>{featured?.title || "No featured article"}</h2>{featured ? <Link className="arrow-link" href={`/admin/edit/${featured.slug}/`}>Edit featured article <span aria-hidden="true">→</span></Link> : <p className="media-muted">Choose an article and enable “Feature on homepage.”</p>}</div>
       <dl><div><dt>Published</dt><dd>{published.length}</dd></div><div><dt>Drafts</dt><dd>{drafts}</dd></div><div><dt>Media assets</dt><dd>{media.length}</dd></div></dl>
