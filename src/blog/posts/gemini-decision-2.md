@@ -6,14 +6,16 @@ description: >-
   see where the real work moves.
 author: Truong Phan
 type: article
-status: draft
+status: published
 image: /media/gemini-decision-2/8a5b4e9b-9850-4d64-adce-fde7c11c7f86-ai-cover.png
 date: '2026-12-16'
 tags:
   - ai
   - api
   - llm
+publishedAt: '2026-12-16T16:36:22.076Z'
 imageAlt: 'Gemini Decision 2 returns a number, not a paragraph'
+featured: true
 ---
 > **Bottom line.** Gemini Decision 2 is a model you point at a question with a closed set of answers. It doesn't write a reply; it returns probabilities and confidence scores your code can branch on.[1] In a test on five reader emails, one call per message sorted intent, flagged outreach, and rated reply value in about 190 ms and 550 input tokens. It was sure about the obvious ones. The API-key report landed at 0.71 against my 0.70 cutoff, so the cutoff decided, not the model. That is the work this API creates: you now own the thresholds.
 
