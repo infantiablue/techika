@@ -122,3 +122,77 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .article-example output { display: block; line-height: 1.8; }
 .article-example p { margin: 0 0 .75rem; }
 .article-example p:last-child { margin: .75rem 0 0; color: var(--muted); font-size: .9em; }
+
+/* Decision triage demo (components/decision-triage-example.js) */
+.decision-triage { min-width: 0; margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--rule); background: var(--panel); font-size: .92rem; line-height: 1.5; }
+.decision-triage legend { padding: 0 .35rem; font-weight: 700; color: var(--green); }
+.decision-triage p { margin: 0 0 .75rem; }
+.decision-triage .dt-note { margin-bottom: .85rem; color: var(--muted); font-size: .84rem; }
+.decision-triage .dt-body { display: grid; grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); border: 1px solid var(--rule); background: var(--bg); }
+.decision-triage .dt-list { display: flex; flex-direction: column; gap: .3rem; padding: .5rem; border-right: 1px solid var(--rule); background: color-mix(in srgb, var(--panel) 55%, var(--bg)); }
+.decision-triage .dt-msg { display: block; width: 100%; padding: .5rem .55rem; border: 1px solid transparent; border-radius: .3rem; background: transparent; color: var(--text); font: inherit; font-size: .82rem; line-height: 1.35; text-align: left; cursor: pointer; }
+.decision-triage .dt-msg:hover { background: color-mix(in srgb, var(--panel) 80%, var(--bg)); }
+.decision-triage .dt-msg.is-selected { border-color: color-mix(in srgb, var(--green) 45%, var(--rule)); background: color-mix(in srgb, var(--green) 10%, var(--bg)); }
+.decision-triage .dt-msg-label { display: block; margin-bottom: .15rem; font-weight: 700; }
+.decision-triage .dt-msg-sub { display: flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .76rem; }
+.decision-triage .dt-dot { flex: none; width: .45rem; height: .45rem; border-radius: 50%; background: var(--muted); }
+.decision-triage .dt-dot-today { background: var(--green); }
+.decision-triage .dt-dot-week { background: color-mix(in srgb, var(--green) 55%, var(--bg)); }
+.decision-triage .dt-dot-escalate { background: var(--text); }
+.decision-triage .dt-panel { min-width: 0; padding: .9rem 1rem 1rem; }
+.decision-triage .dt-from { margin-bottom: .1rem; color: var(--muted); font-size: .78rem; }
+.decision-triage .dt-subject { margin: 0 0 .4rem; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.15rem; font-weight: 400; line-height: 1.25; }
+.decision-triage .dt-text { margin-bottom: .85rem; color: var(--text); font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: .95rem; line-height: 1.55; white-space: pre-line; }
+.decision-triage .dt-decision { margin-bottom: .85rem; padding: .6rem .75rem; border: 1px solid var(--rule); border-radius: .3rem; background: var(--panel); }
+.decision-triage .dt-decision-today { border-color: color-mix(in srgb, var(--green) 55%, var(--rule)); background: color-mix(in srgb, var(--green) 14%, var(--bg)); }
+.decision-triage .dt-decision-week { border-color: color-mix(in srgb, var(--green) 35%, var(--rule)); background: color-mix(in srgb, var(--green) 7%, var(--bg)); }
+.decision-triage .dt-decision-escalate { border-color: color-mix(in srgb, var(--text) 40%, var(--rule)); background: color-mix(in srgb, var(--text) 6%, var(--bg)); }
+.decision-triage .dt-decision-title { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 .15rem; font-weight: 700; }
+.decision-triage .dt-pill { padding: .05rem .4rem; border-radius: 999px; background: color-mix(in srgb, var(--text) 10%, var(--bg)); font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.decision-triage .dt-decision-reason { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.decision-triage .dt-answers { display: grid; gap: .6rem; }
+.decision-triage .dt-ans { padding: .6rem .7rem .65rem; border: 1px solid var(--rule); border-radius: .3rem; background: var(--bg); }
+.decision-triage .dt-ans-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .5rem; margin-bottom: .1rem; }
+.decision-triage .dt-ans-head code { font-size: .8rem; font-weight: 700; }
+.decision-triage .dt-ans-type { color: var(--muted); font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; }
+.decision-triage .dt-ans-q { margin: 0 0 .5rem; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.decision-triage .dt-bar { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 2.4rem; align-items: center; gap: .45rem; margin: .15rem 0; font-size: .76rem; color: var(--muted); }
+.decision-triage .dt-bar-label { overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.decision-triage .dt-bar-track { height: .45rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, var(--bg)); }
+.decision-triage .dt-bar-fill { display: block; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+.decision-triage .dt-bar.is-win .dt-bar-label { color: var(--text); font-weight: 700; }
+.decision-triage .dt-bar.is-win .dt-bar-fill { background: var(--green); }
+.decision-triage .dt-bar-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; }
+.decision-triage .dt-meter { height: .55rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, var(--bg)); }
+.decision-triage .dt-meter-yes { display: block; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--muted) 60%, var(--bg)); }
+.decision-triage .dt-meter-yes.is-high { background: var(--green); }
+.decision-triage .dt-meter-scale { display: flex; justify-content: space-between; margin-top: .2rem; color: var(--muted); font-size: .68rem; }
+.decision-triage .dt-stat { margin: .35rem 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; }
+.decision-triage .dt-usage { margin: .7rem 0 0; color: var(--muted); font-size: .76rem; }
+.decision-triage .dt-raw { margin-top: .6rem; font-size: .78rem; }
+.decision-triage .dt-raw summary { color: var(--green); font-weight: 600; cursor: pointer; }
+.decision-triage .dt-raw pre { max-height: 18rem; margin: .5rem 0 0; padding: .65rem .75rem; overflow: auto; border: 1px solid var(--rule); border-radius: .3rem; background: color-mix(in srgb, var(--text) 7%, var(--bg)); font-size: .7rem; line-height: 1.5; }
+.decision-triage .dt-policy { margin-top: .85rem; padding-top: .75rem; border-top: 1px solid var(--rule); }
+.decision-triage .dt-policy-title { margin-bottom: .6rem; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.decision-triage .dt-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem 1.2rem; }
+.decision-triage .dt-slider { display: block; min-width: 0; }
+.decision-triage .dt-slider-label { display: block; font-size: .8rem; font-weight: 700; }
+.decision-triage .dt-slider-hint { display: block; min-height: 2.4em; margin-bottom: .3rem; color: var(--muted); font-size: .72rem; line-height: 1.4; }
+.decision-triage .dt-slider-row { display: flex; align-items: center; gap: .5rem; }
+.decision-triage .dt-slider input[type="range"] { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; accent-color: var(--green); }
+.decision-triage .dt-slider output { min-width: 2.4rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; font-weight: 700; text-align: right; }
+.decision-triage .dt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--rule); }
+.decision-triage .dt-counts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.decision-triage .dt-count { padding: .15rem .5rem; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, var(--bg)); color: var(--muted); font-size: .72rem; font-weight: 600; }
+.decision-triage .dt-count-today { background: color-mix(in srgb, var(--green) 15%, var(--bg)); color: var(--green); }
+.decision-triage .dt-count-week { background: color-mix(in srgb, var(--green) 8%, var(--bg)); color: var(--green); }
+.decision-triage .dt-count-escalate { color: var(--text); }
+.decision-triage .dt-reset { min-height: 0; padding: .3rem .6rem; border: 1px solid var(--rule); border-radius: .25rem; background: var(--bg); color: var(--text); font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; }
+.decision-triage .dt-reset:hover { background: color-mix(in srgb, var(--panel) 70%, var(--bg)); }
+@media (max-width: 720px) {
+  .decision-triage .dt-body { grid-template-columns: 1fr; }
+  .decision-triage .dt-list { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .decision-triage .dt-msg { flex: none; width: auto; min-width: 10rem; }
+  .decision-triage .dt-sliders { grid-template-columns: 1fr; }
+  .decision-triage .dt-bar { grid-template-columns: 4.6rem minmax(0, 1fr) 2.3rem; }
+}

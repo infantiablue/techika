@@ -3,10 +3,12 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { PropertyExample, TransportExample } from "./article-examples";
+import { DecisionTriageExample } from "./decision-triage-example";
 
 function Example({ node, ...props }) {
   if (props.name === "property-check") return <PropertyExample />;
   if (props.name === "transport-cost") return <TransportExample />;
+  if (props.name === "decision-triage") return <DecisionTriageExample />;
   return <fieldset {...props} />;
 }
 
