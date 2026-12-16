@@ -7,7 +7,7 @@ description: >-
 author: Truong Phan
 type: article
 status: draft
-image: /media/gemini-decision-2/6a00d0db-b558-44a6-be70-211b52013509-ai-cover.png
+image: /media/gemini-decision-2/8a5b4e9b-9850-4d64-adce-fde7c11c7f86-ai-cover.png
 date: '2026-12-16'
 tags:
   - ai
