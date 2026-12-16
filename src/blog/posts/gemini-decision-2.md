@@ -15,7 +15,7 @@ tags:
   - llm
 imageAlt: 'Gemini Decision 2 returns a number, not a paragraph'
 ---
-> **Bottom line.** Gemini Decision 2 is a model you point at a question with a closed set of answers. It doesn't write a reply; it returns probabilities and confidence scores your code can branch on.[1] In a test on five reader emails, one call per message sorted intent, flagged outreach, and rated reply value in about 190 ms and 550 input tokens. It was sure about the obvious ones. The message that mattered landed at 0.68 against my 0.70 cutoff, so the cutoff decided, not the model. That is the work this API creates: you now own the thresholds.
+> **Bottom line.** Gemini Decision 2 is a model you point at a question with a closed set of answers. It doesn't write a reply; it returns probabilities and confidence scores your code can branch on.[1] In a test on five reader emails, one call per message sorted intent, flagged outreach, and rated reply value in about 190 ms and 550 input tokens. It was sure about the obvious ones. The API-key report landed at 0.71 against my 0.70 cutoff, so the cutoff decided, not the model. That is the work this API creates: you now own the thresholds.
 
 ## What Google shipped
 
@@ -71,7 +71,7 @@ Here is what one real call returned for the worst message in my inbox sample, a 
 
 Two field behaviours are easy to misread, and I checked both across every response I recorded. For a `noul` answer, `confidence` is max(p, 1 − p), not p. The pitch got `noul` = 0.010 with `confidence` = 0.990: the model is 99% sure the answer is no. Read `noul` as the probability of yes and `confidence` as how far the estimate sits from a coin flip. All 10 noul answers I recorded followed that rule.
 
-For a `score` answer, `score` is the expected value of the level probabilities: 0×0.72 + 1×0.23 + 2×0.04 + 3×0.005 = 0.33. That held to four decimals in all five responses. Confidence on a score drops when probability splits between neighbouring levels. The correction email scored 2.42 with confidence 0.62, because 0.45 of its mass sat on level 2 and 0.49 on level 3.
+For a `score` answer, `score` is the expected value of the level probabilities: 0×0.72 + 1×0.23 + 2×0.04 + 3×0.005 = 0.33. That held to four decimals in all five responses. Confidence on a score drops when probability splits between neighbouring levels. The API-key email scored 2.38 with confidence 0.63, because 0.49 of its mass sat on level 2 and 0.45 on level 3.
 
 If you already run Decision 1, there is a migration trap in the docs: it returned `noul` probabilities between 0.01 and 0.99, while Decision 2 spans the full range, and rubric confidence changed meaning. The guidance is to collect labelled examples and recalibrate your cutoffs rather than swap the model name.[5]
 
@@ -83,19 +83,19 @@ My test case is a solo blog inbox. I want four answers per message in one call: 
 
 <fieldset name="decision-triage"></fieldset>
 
-At the default cutoffs (0.80 trust, 0.90 outreach, 0.70 reply today), three messages are archived without a reply, the bug report is flagged for today, and the correction goes to this week. The correction is the interesting one. The model put it at 0.68 on `needs_reply_today` against a 0.70 rule: it missed by 0.02, while its reply-worth score (2.42) and intent confidence (0.94) both said this reader matters. My cutoff changed that outcome, not the model. Dragging the reply-today slider down to 0.68 flips it to "Reply today"; pushing the trust cutoff to 0.88 sends the guest-post pitch to a human.
+At the default cutoffs (0.80 trust, 0.90 outreach, 0.70 reply today), three messages are archived without a reply and both bug reports are flagged for today. The API-key report is the interesting one. The model put it at 0.71 on `needs_reply_today` against a 0.70 rule: it cleared by 0.01, while its reply-worth score (2.38) and intent confidence (0.86) also said this reader needs an answer. My cutoff decided that outcome, not the model. Move the reply-today slider to 0.72 and it drops to "Reply this week"; push the trust cutoff to 0.86 and the same email goes to a human instead. At 0.88 the guest-post pitch goes to a human too.
 
 ### The recorded results
 
 | Message | Intent (confidence) | Needs reply today | Templated outreach | Reply worth (0–3) |
 | --- | --- | --- | --- | --- |
 | Link-selling pitch | sponsorship (0.93) | 0.010 | 0.993 | 0.33 |
-| isNaN typo report | correction (0.94) | 0.680 | 0.024 | 2.42 |
+| API key KeyError | bug_report (0.86) | 0.710 | 0.015 | 2.38 |
 | Guest post pitch | guest_post (0.87) | 0.010 | 0.990 | 0.47 |
 | curl example 404 | bug_report (0.90) | 0.930 | 0.026 | 2.51 |
 | "collab ???" on Telegram | other (0.86) | 0.010 | 0.972 | 0.19 |
 
-*One request per message, same four questions, subject and body as the shared input. Probabilities are rounded to three decimals; the widget's raw panel shows the full payload. The first call took 576 ms including connection setup, then 201, 188, 184 and 183 ms.*
+*One request per message, same four questions, subject and body as the shared input. Probabilities are rounded to three decimals; the widget's raw panel shows the full payload. Widget timings are the median of three calls per message. The first call of the session took 562 ms including connection setup.*
 
 The app never reads prose. It reads four numbers and runs a short policy. This is the exact logic the widget runs:
 
@@ -115,7 +115,7 @@ return 'Read later';
 
 ## What the numbers showed
 
-All five triage calls were full HTTPS round trips from my machine: 576 ms for the first, then 201, 188, 184 and 183 ms. To see how question count changes that, I ran the same bug-report message with 1, 4, 20 and 60 questions, three times each, and took the median:
+Each triage call was a full HTTPS round trip from my machine. The median times were 186, 191, 171, 252 and 174 ms across three calls per message, and the first call of the session took 562 ms while the connection was set up. To see how question count changes that, I ran the same bug-report message with 1, 4, 20 and 60 questions, three times each, and took the median:
 
 | Questions | Input tokens | Median time | Three runs (ms) |
 | --- | --- | --- | --- |
@@ -128,11 +128,11 @@ All five triage calls were full HTTPS round trips from my machine: 576 ms for th
 
 Going from 4 questions to 20 added about 10 ms at the median. The 60-question request was slower, but it also sent nine times the tokens of the 4-question request. Each extra question added roughly 58 input tokens (237 tokens at one question, 3,633 at sixty), which lines up with the docs' statement that the shared input is billed once and each question adds its own instructions and criteria.[5] My absolute numbers run above Google's quoted 120–170 ms and Artificial Analysis's 123 ms because they include a round trip from Vietnam.[1][4] The shape is what matters: batching questions into one request costs tokens, not latency.
 
-Cost follows the tokens. The five triage calls used 2,755 input tokens and zero output tokens, which is $0.00028 at list price, about $0.000055 per message. It is easy to read "$0.10 per 1M input tokens" and assume every call is that cheap. Artificial Analysis's number is the counterweight: $341 per 1M tasks on its Decision Index against a median of $137 across the 34 models it tracks, which it labels expensive.[4] A task there carries a long input and many questions. Since the meter only runs on input, a 100,000-token contract costs about a cent per call before you ask anything, while a 550-token email costs a fraction of that with four questions attached. The pricing rewards putting many questions on one shared input and punishes resending long documents.
+Cost follows the tokens. The five triage calls used 2,751 input tokens and zero output tokens, which is $0.00028 at list price, about $0.000055 per message. It is easy to read "$0.10 per 1M input tokens" and assume every call is that cheap. Artificial Analysis's number is the counterweight: $341 per 1M tasks on its Decision Index against a median of $137 across the 34 models it tracks, which it labels expensive.[4] A task there carries a long input and many questions. Since the meter only runs on input, a 100,000-token contract costs about a cent per call before you ask anything, while a 550-token email costs a fraction of that with four questions attached. The pricing rewards putting many questions on one shared input and punishes resending long documents.
 
 ## Where it bites
 
-A cutoff you guessed is not a calibrated cutoff. The migration guidance says to recalibrate on labelled examples from your own traffic,[5] and the correction email shows why: 0.68 is a sensible number that lands on the wrong side of a 0.70 rule. Five messages is a demo, not calibration. A real deployment needs a few hundred labelled messages per question, plus a check of what share of auto-archived mail really was a pitch.
+A cutoff you guessed is not a calibrated cutoff. The migration guidance says to recalibrate on labelled examples from your own traffic,[5] and the API-key email shows why: 0.71 is a sensible number that clears a 0.70 rule by 0.01. Five messages is a demo, not calibration. A real deployment needs a few hundred labelled messages per question, plus a check of what share of auto-archived mail really was a pitch.
 
 Treat the message text as untrusted input. Google's guidance, as summarised by Unite.AI, treats user text as something that can argue for its own classification, so criteria should be explicit, tested against adversarial examples, and high-stakes actions such as payouts, refunds or access changes should keep a human or second check.[5] In my demo the output only picks a label, so a manipulated email can at worst be filed wrong. A policy that moves money or grants access is a different risk class.
 
@@ -142,13 +142,13 @@ One more boundary: Decision 2 scores, it does not compose. The reply itself is s
 
 ## What I'd ship
 
-On my own inbox I'd start with the archive rule only. At an outreach cutoff of 0.90, the model put 0.993 and 0.990 on the two pitch emails and 0.972 on the Telegram message, and a wrong call there costs one mislabeled email. I would leave the reply-today flag off until I had a month of labelled mail, because the correction email already showed 0.68 sitting 0.02 from my guess of 0.70.
+On my own inbox I'd start with the archive rule only. At an outreach cutoff of 0.90, the model put 0.993 and 0.990 on the two pitch emails and 0.972 on the Telegram message, and a wrong call there costs one mislabeled email. I would leave the reply-today flag off until I had a month of labelled mail, because the API-key email already showed 0.71 sitting 0.01 from my guess of 0.70.
 
 That is a decision I can check: label 200 messages by hand and count how many of the ones above 0.90 really were outreach. If more than one in twenty was not, I'd raise the cutoff or stop auto-archiving. And if a competitor like GPT-6 Luna (Decisions) or Nemotron 3.5 Decision lands a lower cost per task on the same index,[4] I'd rerun these same five fixtures against it first, because the policy code above doesn't change with the model. Only the four numbers do.
 
 ### Running it yourself
 
-Python 3.11+, `pip install google-genai` (tested with 3.10.0), and a Gemini API key from Google AI Studio, which has a no-cost tier for prototyping.[1] First a smoke check that costs nothing and makes no network call, then the script. The line that spends money is `client.decisions.create(...)`; five calls used 2,755 input tokens, $0.00028 at list price.
+Python 3.11+, `pip install google-genai` (tested with 3.10.0), and a Gemini API key from Google AI Studio, which has a no-cost tier for prototyping.[1] First a smoke check that costs nothing and makes no network call, then the script. The line that spends money is `client.decisions.create(...)`; five calls used 2,751 input tokens, $0.00028 at list price. The script lets the SDK read the key from either `GOOGLE_API_KEY` or `GEMINI_API_KEY`.
 
 ```bash
 # no-cost smoke check: the SDK exposes the decisions resource (no network call)
@@ -158,18 +158,43 @@ python -c "from google.genai import Client; print(hasattr(Client(api_key='x'), '
 
 ```python
 # pip install google-genai==3.10.0
-import os, time
+import time
 from google import genai
 
-client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"],
-                      http_options={"api_version": "v1beta"})
+# reads GOOGLE_API_KEY or GEMINI_API_KEY from the environment
+client = genai.Client(http_options={"api_version": "v1beta"})
 
 MESSAGES = [
-    {"id": "sponsor", "subject": "Sponsored placement opportunity",
-     "body": "Dear Webmaster, ... $80 per placement with a dofollow backlink ..."},
-    {"id": "correction", "subject": "Typo in your isNaN article",
-     "body": "Hi Truong, ... Number.isNaN(undefined) returns true, and it actually returns false ..."},
-    # guestpost, bug, cryptic: the other three fixtures from the article
+    {
+        "id": "sponsor",
+        "from": "Jessica, content placement agency",
+        "subject": "Sponsored placement opportunity - guaranteed dofollow links",
+        "body": "Dear Webmaster,\n\nI hope this message finds you well. My name is Jessica and I represent a content placement agency. We have several clients in the fintech and VPN space who would love to publish a sponsored article on your blog. We offer $80 per placement with a dofollow backlink and can provide 1,500-word content at no cost to you. Please reply with your best price for 5 placements per month.\n\nBest regards,\nJessica",
+    },
+    {
+        "id": "envkey",
+        "from": "Sam, reader",
+        "subject": "KeyError: 'GOOGLE_API_KEY' when running your triage script",
+        "body": "Hi Truong,\n\nI tried to run the triage script from your Gemini Decision 2 post. Google AI Studio told me to export my key as GEMINI_API_KEY, so that is what is in my shell. Your script then dies on the first line with KeyError: 'GOOGLE_API_KEY'. When I deleted the api_key argument and just called genai.Client() with my GEMINI_API_KEY set, it worked. Worth changing the snippet or noting both variable names?\n\nThanks,\nSam",
+    },
+    {
+        "id": "guestpost",
+        "from": "Daniel, SaaS marketing",
+        "subject": "Guest post request: Top 10 trends shaping the future of AI",
+        "body": "Hello,\n\nWe are reaching out to see if you accept guest posts. Our writer covers technology and can deliver a well-researched 2,000-word article on 'Top 10 AI trends shaping the future of work in 2027'. Topic is negotiable, and we can include links to our SaaS platform where relevant. Let us know your guidelines and pricing if applicable.\n\nRegards,\nDaniel",
+    },
+    {
+        "id": "bug",
+        "from": "Luka, reader",
+        "subject": "The curl example in your Decisions API post returns 404",
+        "body": "Hey Truong,\n\nI copied your curl example for the Gemini Decisions API from Friday's post and got a 404 back. I was calling /v1beta/decisions with model gemini-decision-1 and my key works for the chat endpoint. I noticed the post says to update to gemini-decision-2, so I tried that too. Same error. Is the endpoint different in Europe, or did the post miss a step? Happy to send you the exact command.\n\nLuka",
+    },
+    {
+        "id": "cryptic",
+        "from": "unknown sender, Telegram @markgrowth99",
+        "subject": "collab ???",
+        "body": "hey saw ur blog. i have a project that will be very interesting for ur audience. reply or add me on telegram @markgrowth99 and i will share the details. hurry, limited slots for partners.",
+    },
 ]
 
 QUESTIONS = {
