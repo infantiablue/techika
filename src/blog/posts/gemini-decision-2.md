@@ -1,5 +1,5 @@
 ---
-title: 'Gemini Decision 2 returns a number, not a paragraph'
+title: 'Gemini Decision 2 returns probabilities, not paragraphs'
 description: >-
   Google's Gemini Decision 2 scores fixed questions and returns probabilities
   instead of prose. I ran it on five reader emails to build an inbox router and
