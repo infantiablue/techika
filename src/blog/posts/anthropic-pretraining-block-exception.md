@@ -1,5 +1,5 @@
 ---
-title: 'Anthropic will block pretraining help. The exception is the story.'
+title: Anthropic will block pretraining help. The exception is the story.
 description: >-
   Anthropic's next Opus model will refuse LLM pretraining research, and its
   public models are being trained to improve more slowly at AI research. The
@@ -8,13 +8,19 @@ description: >-
 author: Truong Phan
 type: article
 status: draft
-image: ''
+image: >-
+  /media/anthropic-pretraining-block-exception/08106ba6-4773-4d8f-b35a-f435ca741962-6f334976-061e-4336-b00b-c550de37d88b.png
 date: '2026-12-20'
 tags:
   - ai
   - anthropic
   - claude
   - llm
+imageAlt: >-
+  Anthropic's next Opus model will refuse LLM pretraining research, and its
+  public models are being trained to improve more slowly at AI research. The
+  block is narrow, but the exception for Anthropic's own labs is the part that
+  changes the industry.
 ---
 > **Bottom line.** Anthropic says its next Opus model will refuse LLM pretraining work at any model size, while ordinary coding, non-LLM machine learning, and most kernel and reinforcement-learning work stay open on that model. The exception is wider than the block: Anthropic's own research models carry none of these limits. That asymmetry is what developers reacted to, and it is the part with lasting consequences. A model vendor has put a research policy inside its product and named itself the exception. Every team building on a closed model now has to price that in.
 
