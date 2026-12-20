@@ -27,6 +27,12 @@ Keep the token server-side. Add Vercel Firewall rate rules for `POST /api/admin/
 
 In **Admin → Articles**, use **Move to Trash** and **Restore**. Saved articles leave or return to the public site after the Git deployment if they were published. Restore is available for 30 days. The daily Vercel cron uses `CRON_SECRET` to remove expired article contents from the publishing branch. Previous Git commits still retain their history. Browser draft Trash stays on the same device and clears expired drafts when the studio next opens.
 
+### Article views
+
+Published articles show GA4 page views for the last 30 completed days in the property's timezone. The report uses the public article path on `truongphan.com` and includes repeat views. Enable the [Google Analytics Data API](https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com) in a Google Cloud project, create a service account, and grant its email **Viewer** access in GA4 under **Admin → Property access management**.
+
+Set `GA4_PROPERTY_ID` to the numeric ID of the GA4 property serving `G-SKQB1ZFXMY`. Set `GA4_SERVICE_ACCOUNT_JSON` to the service-account key file's JSON as a server-only secret in Vercel Production or `.env.local`. Redeploy after adding production variables. The article list shows a status message when the connection is missing or the report is unavailable.
+
 ## Newsletter
 
 Article readers can subscribe from the article footer. They confirm their email before being added to the configured Resend Segment. Vercel creates a provider draft every Friday at 09:00 ICT from posts first published since the last sent weekly digest. Review, export, or explicitly send drafts in `/admin/newsletter/`. Create the Segment and set the newsletter variables in Vercel before enabling this flow.

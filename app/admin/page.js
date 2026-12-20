@@ -17,8 +17,9 @@ export default async function AdminPage() {
   if (!state) {
     return <main className="admin-shell"><section className="admin-dashboard">
       {heading}
-      <p role="status">Article and media data are unavailable. You can still manage quotes and newsletters.</p>
+      <p role="status">GitHub publishing data is unavailable. You can still view published articles and manage quotes and newsletters.</p>
       <nav className="admin-dashboard-actions" aria-label="Available publishing tools">
+        <Link href="/admin/articles/"><strong>Articles</strong><small>View published articles and their traffic.</small></Link>
         <Link href="/admin/quotes/"><strong>Quotes</strong><small>Add and edit quotes.</small></Link>
         <Link href="/admin/newsletter/"><strong>Newsletter</strong><small>Manage newsletter drafts.</small></Link>
       </nav>

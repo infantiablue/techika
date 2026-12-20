@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { articleDraftKey, readArticleDraftLibrary, updateBrowserDraftTrash } from "../lib/article-drafts";
 import { trashRetention } from "../lib/article-trash";
 
-export function AdminArticleList({ library }) {
+const viewCountFormat = new Intl.NumberFormat("en");
+
+export function AdminArticleList({ library, viewsBySlug, viewsStatus, publishingError }) {
   const router = useRouter();
   const [refreshing, startTransition] = useTransition();
   const [browser, setBrowser] = useState({ drafts: {}, trash: {} });
@@ -17,6 +19,7 @@ export function AdminArticleList({ library }) {
   const busy = pending || refreshing;
 
   useEffect(() => {
+    if (publishingError) return;
     function refreshDrafts() {
       setNow(Date.now());
       setBrowser(readArticleDraftLibrary(window.localStorage, library.retired));
@@ -30,7 +33,7 @@ export function AdminArticleList({ library }) {
       window.removeEventListener("storage", refreshDrafts);
       window.removeEventListener("focus", refreshDrafts);
     };
-  }, [library]);
+  }, [library, publishingError]);
 
   const saved = library.articles.map((article) => {
     const draftKey = articleDraftKey(article.slug);
@@ -94,7 +97,7 @@ export function AdminArticleList({ library }) {
     }
   }
 
-  const visible = showTrash ? trash : [...drafts, ...saved];
+  const visible = publishingError ? library.articles : showTrash ? trash : [...drafts, ...saved];
   return (
     <main className="admin-shell">
       <section className="article-listing">
@@ -102,35 +105,45 @@ export function AdminArticleList({ library }) {
           <div>
             <p className="eyebrow">Publishing studio</p>
             <h1>{showTrash ? "Trash" : "Articles"}</h1>
-            <p>{showTrash ? "Items expire after 30 days. Restore an item to return it to Articles." : "Select an article or continue a browser draft."}</p>
+            <p>{publishingError ? "Showing articles from this version of the site." : showTrash ? "Items expire after 30 days. Restore an item to return it to Articles." : "Select an article or continue a browser draft."}</p>
           </div>
-          <div className="media-header-actions">
+          {!publishingError && <div className="media-header-actions">
             <button className="admin-secondary" type="button" onClick={() => { setShowTrash(!showTrash); setFeedback(null); }}>
               {showTrash ? "Back to Articles" : `Trash (${trash.length})`}
             </button>
             {!showTrash && <button className="admin-secondary" type="button" onClick={() => router.push(`/admin/edit/draft/${crypto.randomUUID()}/`)}>New article</button>}
-          </div>
+          </div>}
         </header>
+        {publishingError && <p className="media-feedback" role="status">
+          {publishingError === 401 ? "GitHub rejected the publishing token. Update GITHUB_TOKEN to restore editing and Trash." : `GitHub publishing is unavailable (HTTP ${publishingError}). Editing and Trash will return when publishing is available.`}
+        </p>}
+        {!showTrash && viewsStatus === "unconfigured" && <p className="media-feedback">Connect Google Analytics to see article views.</p>}
+        {!showTrash && viewsStatus === "unavailable" && <p className="media-feedback">Article views are temporarily unavailable.</p>}
         {feedback && <p className="media-feedback" role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
         {visible.length === 0 && <p>{showTrash ? "Trash is empty." : "No articles yet."}</p>}
         <div className="article-card-grid">
           {visible.map((article) => {
             const expires = showTrash ? new Date(article.trashedAt + trashRetention).toISOString().slice(0, 10) : null;
-            const label = article.localDraft ? "Local draft" : article.browserEdits || !article.serverSlug ? "Browser draft" : article.status === "published" ? "Published" : "Draft";
+            const label = publishingError ? "Published" : article.localDraft ? "Local draft" : article.browserEdits || !article.serverSlug ? "Browser draft" : article.status === "published" ? "Published" : "Draft";
+            const slug = publishingError ? article.slug : article.serverSlug;
+            const views = !showTrash && Object.hasOwn(viewsBySlug, slug) ? viewsBySlug[slug] : null;
             return (
-              <article className="article-list-card" key={`${article.serverSlug ? "saved" : "browser"}:${article.draftKey}`}>
+              <article className="article-list-card" key={publishingError ? article.slug : `${article.serverSlug ? "saved" : "browser"}:${article.draftKey}`}>
                 {article.image ? <img src={article.image} alt="" /> : <div className="article-list-placeholder" aria-hidden="true">No cover</div>}
                 <div>
                   <div className="article-card-meta">
                     <time dateTime={article.date}>{article.date || "No date"}</time>
-                    {article.featured && article.serverSlug && <span>Featured</span>}
+                    {article.featured && slug && <span>Featured</span>}
                     <span>{label}</span>
                   </div>
                   <h2>{article.title || "Untitled draft"}</h2>
                   <p>{article.description || "No description."}</p>
+                  {views !== null && <p>{viewCountFormat.format(views)} {views === 1 ? "view" : "views"} · Last 30 days</p>}
                   {expires && <p>Expires <time dateTime={expires}>{expires}</time></p>}
                   <div className="article-card-actions">
-                    {showTrash ? (
+                    {publishingError ? (
+                      <Link href={article.publicPath}>View article <span aria-hidden="true">→</span></Link>
+                    ) : showTrash ? (
                       <button className="article-restore" disabled={busy} type="button" onClick={() => changeTrash(article, "restore")}>Restore</button>
                     ) : (
                       <>
