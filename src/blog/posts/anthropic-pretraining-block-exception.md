@@ -7,7 +7,7 @@ description: >-
   changes the industry.
 author: Truong Phan
 type: article
-status: draft
+status: published
 image: >-
   /media/anthropic-pretraining-block-exception/08106ba6-4773-4d8f-b35a-f435ca741962-6f334976-061e-4336-b00b-c550de37d88b.png
 date: '2026-12-20'
@@ -16,6 +16,7 @@ tags:
   - anthropic
   - claude
   - llm
+publishedAt: '2026-12-20T10:14:42.256Z'
 imageAlt: >-
   Anthropic's next Opus model will refuse LLM pretraining research, and its
   public models are being trained to improve more slowly at AI research. The
