@@ -1,9 +1,9 @@
 ---
 title: 'OpenAI Agents SDK Tutorial: Build a GitHub Release-Notes Agent'
+seoTitle: 'Build a GitHub Release Notes Agent with the OpenAI Agents SDK'
 description: >-
-  Build a small TypeScript agent that reads real merged pull requests from a
-  public GitHub repository and drafts release notes with source links. No fake
-  database, multi-agent routing, or GitHub write token.
+  Build a TypeScript agent that reads merged GitHub pull requests and drafts
+  Markdown release notes with source links. Includes a working CLI example.
 author: Truong Phan
 type: article
 status: published

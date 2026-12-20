@@ -39,6 +39,7 @@ export async function generateMetadata({ params }) {
         tags: post.tags,
       },
     }),
+    ...(post.seoTitle && { title: { absolute: post.seoTitle } }),
     robots: { "max-image-preview": "large" },
   };
 }
