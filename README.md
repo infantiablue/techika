@@ -25,6 +25,8 @@ CRON_SECRET=use-a-long-random-secret
 
 Keep the token server-side. Add Vercel Firewall rate rules for `POST /api/admin/session` and `POST /api/newsletter/subscribe` before exposing either public form.
 
+In **Admin → Articles**, use **Move to Trash** and **Restore**. Saved articles leave or return to the public site after the Git deployment if they were published. Restore is available for 30 days. The daily Vercel cron uses `CRON_SECRET` to remove expired article contents from the publishing branch. Previous Git commits still retain their history. Browser draft Trash stays on the same device and clears expired drafts when the studio next opens.
+
 ## Newsletter
 
 Article readers can subscribe from the article footer. They confirm their email before being added to the configured Resend Segment. Vercel creates a provider draft every Friday at 09:00 ICT from posts first published since the last sent weekly digest. Review, export, or explicitly send drafts in `/admin/newsletter/`. Create the Segment and set the newsletter variables in Vercel before enabling this flow.

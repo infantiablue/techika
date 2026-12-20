@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { getAllPosts } from "../lib/posts.js";
+import { articleTrashDirectory, articleTrashEntry } from "../lib/article-trash.js";
 import { articleLinks } from "./article-links.mjs";
 
 const posts = getAllPosts();
@@ -16,6 +17,12 @@ for (const post of posts) {
 }
 const published = posts.filter(post => post.status === "published");
 const articlePaths = new Set(published.map(post => post.path));
+if (fs.existsSync(articleTrashDirectory)) {
+  for (const file of fs.readdirSync(articleTrashDirectory, { recursive: true })) {
+    const retired = articleTrashEntry(`${articleTrashDirectory}/${file.split(path.sep).join("/")}`);
+    if (retired?.origin === "published") articlePaths.add(`/${retired.date.replaceAll("-", "/")}/${retired.slug}/`);
+  }
+}
 for (const { slug, content } of [...published, { slug: "projects", content: fs.readFileSync("src/projects.md", "utf8") }]) {
   for (const target of articleLinks(content)) {
     assert.ok(articlePaths.has(target), `${slug} links to an unavailable article: ${target}`);

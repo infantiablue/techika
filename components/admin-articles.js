@@ -7,7 +7,7 @@ import Prism from "prismjs";
 import "prismjs/components/prism-markdown";
 import { FilerobotEditor } from "./filerobot-editor";
 import { Markdown } from "./markdown";
-import { readArticleDrafts, removeArticleDraft, saveArticleDraft } from "../lib/article-drafts";
+import { readArticleDraftLibrary, removeArticleDraft, saveArticleDraft } from "../lib/article-drafts";
 import { coverSize } from "../lib/media-rules";
 import { optimizeImage, optimizationSummary } from "../lib/image-optimize";
 import { MediaLibrary } from "./media-library";
@@ -38,6 +38,7 @@ async function coverFile(blob) {
 
 export function AdminArticles({ initialState, initialArticle = null, draftKey }) {
   const router = useRouter();
+  const retired = initialState.retired;
   const localDraft = Boolean(initialArticle?.localDraft);
   const [state, setState] = useState(initialState);
   const [article, setArticle] = useState(initialArticle || blankArticle());
@@ -62,10 +63,15 @@ export function AdminArticles({ initialState, initialArticle = null, draftKey })
   useEffect(() => () => { if (generatedCover) URL.revokeObjectURL(generatedCover.preview); }, [generatedCover]);
 
   useEffect(() => {
-    const saved = readArticleDrafts(window.localStorage)[draftKey];
+    const { drafts, trash } = readArticleDraftLibrary(window.localStorage, retired);
+    if (!initialArticle && trash[draftKey]) {
+      router.replace("/admin/articles/");
+      return;
+    }
+    const saved = drafts[draftKey];
     if (saved?.article) { setArticle(saved.article); setDraftStatus("Draft restored from this browser."); }
     setDraftReady(true);
-  }, [draftKey]);
+  }, [draftKey, initialArticle, retired, router]);
 
   useEffect(() => {
     if (!draftReady) return;
@@ -95,6 +101,10 @@ export function AdminArticles({ initialState, initialArticle = null, draftKey })
   }
   async function save(event) {
     event.preventDefault();
+    if (!initialArticle && readArticleDraftLibrary(window.localStorage, retired).trash[draftKey]) {
+      setError("Restore this draft from Trash before saving.");
+      return;
+    }
     const result = await run(() => request("/api/admin/articles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...article, existingSlug, tags: article.tags }) }), "Article saved.");
     if (result) { const wasNew = !existingSlug; try { removeArticleDraft(window.localStorage, draftKey); } catch {} setArticle(result.article); setBaseline(result.article); setExistingSlug(result.article.slug); setSlugTouched(true); setDraftStatus(""); if (wasNew) router.replace(`/admin/edit/${result.article.slug}/`); }
   }
