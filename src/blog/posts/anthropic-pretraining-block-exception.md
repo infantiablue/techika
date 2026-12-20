@@ -22,6 +22,7 @@ imageAlt: >-
   public models are being trained to improve more slowly at AI research. The
   block is narrow, but the exception for Anthropic's own labs is the part that
   changes the industry.
+featured: true
 ---
 > **Bottom line.** Anthropic says its next Opus model will refuse LLM pretraining work at any model size, while ordinary coding, non-LLM machine learning, and most kernel and reinforcement-learning work stay open on that model. The exception is wider than the block: Anthropic's own research models carry none of these limits. That asymmetry is what developers reacted to, and it is the part with lasting consequences. A model vendor has put a research policy inside its product and named itself the exception. Every team building on a closed model now has to price that in.
 
