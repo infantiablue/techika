@@ -4,11 +4,13 @@ import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import { PropertyExample, TransportExample } from "./article-examples";
 import { DecisionTriageExample } from "./decision-triage-example";
+import { PolicyLookupExample } from "./policy-lookup-example";
 
 function Example({ node, ...props }) {
   if (props.name === "property-check") return <PropertyExample />;
   if (props.name === "transport-cost") return <TransportExample />;
   if (props.name === "decision-triage") return <DecisionTriageExample />;
+  if (props.name === "policy-lookup") return <PolicyLookupExample />;
   return <fieldset {...props} />;
 }
 

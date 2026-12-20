@@ -196,3 +196,37 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .decision-triage .dt-sliders { grid-template-columns: 1fr; }
   .decision-triage .dt-bar { grid-template-columns: 4.6rem minmax(0, 1fr) 2.3rem; }
 }
+/* Policy lookup demo (components/policy-lookup-example.js) */
+.policy-lookup { min-width: 0; margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--rule); background: var(--panel); font-size: .92rem; line-height: 1.5; }
+.policy-lookup legend { padding: 0 .35rem; font-weight: 700; color: var(--green); }
+.policy-lookup .pl-note { margin: 0 0 .85rem; color: var(--muted); font-size: .84rem; }
+.policy-lookup .pl-body { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); border: 1px solid var(--rule); background: var(--bg); }
+.policy-lookup .pl-list { display: grid; align-content: start; gap: .2rem; padding: .5rem; border-right: 1px solid var(--rule); background: color-mix(in srgb, var(--panel) 55%, var(--bg)); }
+.policy-lookup .pl-group { margin: .5rem .1rem .15rem; color: var(--muted); font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.policy-lookup .pl-group-wrap:first-child .pl-group { margin-top: 0; }
+.policy-lookup .pl-items { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem; }
+.policy-lookup .pl-item { width: 100%; min-height: 0; padding: .34rem .45rem; border: 1px solid var(--rule); border-radius: .3rem; background: var(--bg); color: var(--text); font: inherit; font-size: .78rem; line-height: 1.3; text-align: left; cursor: pointer; }
+.policy-lookup .pl-item:hover { background: color-mix(in srgb, var(--panel) 80%, var(--bg)); }
+.policy-lookup .pl-item.is-selected { border-color: color-mix(in srgb, var(--green) 55%, var(--rule)); background: color-mix(in srgb, var(--green) 16%, var(--bg)); font-weight: 700; }
+.policy-lookup .pl-panel { min-width: 0; display: flex; flex-direction: column; padding: .9rem 1rem .85rem; }
+.policy-lookup .pl-pill { display: inline-block; margin-bottom: .4rem; padding: .08rem .45rem; border: 1px solid var(--rule); border-radius: 999px; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.policy-lookup .pl-pill-blocked { border-color: color-mix(in srgb, var(--text) 45%, var(--rule)); background: color-mix(in srgb, var(--text) 10%, var(--bg)); color: var(--text); }
+.policy-lookup .pl-pill-open { border-color: color-mix(in srgb, var(--green) 45%, var(--rule)); background: color-mix(in srgb, var(--green) 12%, var(--bg)); color: var(--green); }
+.policy-lookup .pl-pill-out { background: color-mix(in srgb, var(--panel) 70%, var(--bg)); color: var(--muted); }
+.policy-lookup .pl-pill-rule { border-style: dashed; border-color: color-mix(in srgb, var(--green) 55%, var(--rule)); background: transparent; color: var(--green); }
+.policy-lookup .pl-pill-unclear { border-style: dashed; background: transparent; color: var(--muted); }
+.policy-lookup .pl-title { margin: 0 0 .3rem; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.25rem; font-weight: 400; line-height: 1.25; }
+.policy-lookup .pl-detail { margin: 0 0 .65rem; color: var(--text); font-size: .86rem; line-height: 1.5; }
+.policy-lookup .pl-quote { margin: 0 0 .55rem; padding: .55rem .7rem; border-left: 3px solid color-mix(in srgb, var(--green) 55%, var(--rule)); background: color-mix(in srgb, var(--panel) 55%, var(--bg)); font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: .92rem; line-height: 1.5; }
+.policy-lookup .pl-quote span { display: block; margin-bottom: .1rem; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.policy-lookup .pl-src { align-self: flex-start; font-size: .8rem; font-weight: 600; }
+.policy-lookup .pl-mech { margin: .85rem 0 0; padding-top: .65rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .76rem; line-height: 1.5; }
+.policy-lookup .pl-picker { display: none; }
+.policy-lookup .pl-foot { margin: .75rem 0 0; color: var(--muted); font-size: .76rem; }
+@media (max-width: 720px) {
+  .policy-lookup .pl-body { grid-template-columns: 1fr; }
+  .policy-lookup .pl-list { display: none; }
+  .policy-lookup .pl-picker { display: grid; gap: .25rem; padding: .6rem .65rem; border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--panel) 55%, var(--bg)); }
+  .policy-lookup .pl-picker-label { color: var(--muted); font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .policy-lookup .pl-picker select { width: 100%; min-height: 2.6rem; padding: .4rem .6rem; border: 1px solid var(--rule); border-radius: .3rem; background: var(--bg); color: var(--text); font: inherit; font-size: .86rem; }
+}
