@@ -1,8 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JWT } from "google-auth-library";
-import { getArticleViews } from "../lib/article-views.js";
+import { getArticleViews, getMostViewedArticles } from "../lib/article-views.js";
 import { articlePath } from "../lib/posts.js";
+
+test("the dashboard ranks the five most viewed public articles and skips zero views", () => {
+  const posts = ["/new/", "/old/", "/popular/", "/visited/", "/another/", "/unseen/"].map((path) => ({ path, title: path }));
+  const counts = new Map([["/new/", 0], ["/old/", 3], ["/popular/", 9], ["/visited/", 5], ["/another/", 3], ["/removed/", 20]]);
+  assert.deepEqual(getMostViewedArticles(posts, counts).map(({ path, views }) => [path, views]), [
+    ["/popular/", 9], ["/visited/", 5], ["/old/", 3], ["/another/", 3],
+  ]);
+  counts.set("/new/", 10);
+  counts.set("/unseen/", 1);
+  assert.deepEqual(getMostViewedArticles(posts, counts).map(({ path }) => path), ["/new/", "/popular/", "/visited/", "/old/", "/another/"]);
+});
 
 test("article views use GA4 views for the production host and combine trailing-slash variants", async ({ mock }) => {
   mock.method(console, "warn", () => {});
