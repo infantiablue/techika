@@ -20,13 +20,33 @@ tags:
 publishedAt: '2026-09-23T15:29:33.495Z'
 imageAlt: Build a GitHub Release-Notes Agent with the OpenAI Agents SDK
 ---
+This tutorial builds a small TypeScript command-line demo with the OpenAI Agents SDK. Give it a public GitHub repository and a cutoff date. It reads merged pull requests and drafts Markdown release notes with links back to the source.
+
+## Example release notes
+
+Here is an example of the draft format, using a [merged pull request from the OpenAI Agents SDK](https://github.com/openai/openai-agents-js/pull/2855).
+
+```markdown
+# Release notes
+
+Sessions can opt in to replaying user messages retained by Responses compaction.
+
+## Fixes
+
+- Replay retained user messages when explicitly enabled ([#2855](https://github.com/openai/openai-agents-js/pull/2855)).
+
+## Sources
+
+- [Pull request #2855](https://github.com/openai/openai-agents-js/pull/2855)
+```
+
+## Why I chose release notes
+
 When studying about OpenAI Agents API, I had a bad idea for a demo to see how it works in practice. It was a refund-support agent. The agent would inspect an order, decide whether a customer was eligible, then wait for a human to approve the actual refund. The safety lesson was good, however it was not practical in this situation.
 
 A helpful refund demo really benefits from orders, payment status, a refund policy, a stable approval state, protection against duplicate actions, and an audit trail. If I used made-up data for everything, the app might seem more finished than it actually is. Hooking it up to a real payment provider would turn the tutorial into a mini commerce system—and honestly, I can’t just invent all that data out of thin air.
 
 That is too much for a first agent project. I wanted a demo with real data and a constraint I could comprehend the abilities fi the SDK. GitHub gives us both. A public repository already has merged pull requests, labels, authors, dates, and links. An agent can turn those records into a release-note draft. It does not need permission to write to GitHub, and the maintainer still owns the final edit and publication.
-
-This tutorial builds a small TypeScript command-line demo. You pass a public GitHub repository and a date. The agent reads merged pull requests after that date, optionally asks for more detail on a specific pull request, and returns Markdown release notes with source links.
 
 ## What we are building
 
